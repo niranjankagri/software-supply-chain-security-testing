@@ -63,12 +63,18 @@ def main() -> int:
     signer = f"{args.repo}/{WORKFLOW}"
     pinned = ("--signer-workflow", signer, "--source-ref", "refs/heads/main", "--deny-self-hosted-runners")
 
-    def policy(*extra: str) -> bool:
-        """Our provenance policy on what gh verified (TC-6xx rows that run `supplychain provenance`)."""
+    def policy(*extra: str, in_summary: bool = True) -> bool:
+        """Our provenance policy on what gh verified (TC-613, TC-620)."""
         both = json.loads(provenance.read_text(encoding="utf-8")) + json.loads(sbom.read_text(encoding="utf-8"))
         combined.write_text(json.dumps(both), encoding="utf-8")
         base = ["provenance", "--verification", str(combined), "--repo", args.repo, "--workflow", WORKFLOW]
-        return supplychain([*base, "--digest", args.digest, *extra]) == 0
+        # An expected failure stays out of the job summary: the table below reports it
+        summary = os.environ.pop("GITHUB_STEP_SUMMARY", None) if not in_summary else None
+        try:
+            return supplychain([*base, "--digest", args.digest, *extra]) == 0
+        finally:
+            if summary is not None:
+                os.environ["GITHUB_STEP_SUMMARY"] = summary
 
     def tampered_evidence() -> bool:
         copy = work / args.evidence.name
@@ -123,7 +129,12 @@ def main() -> int:
             False,
             lambda: gh_verify(FOREIGN_IMAGE, args.repo),
         ),
-        Check("TC-620", "Provenance policy expecting another commit", False, lambda: policy("--commit", "0" * 40)),
+        Check(
+            "TC-620",
+            "Provenance policy expecting another commit",
+            False,
+            lambda: policy("--commit", "0" * 40, in_summary=False),
+        ),
     ]
 
     rows, failures = [], 0

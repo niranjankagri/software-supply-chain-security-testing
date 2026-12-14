@@ -1,0 +1,100 @@
+# Framework design
+
+How the release pipeline and its checks are built, and why. The measured results are in the
+[README](../README.md); every case is listed in [manual-test-cases.md](manual-test-cases.md).
+
+## The system under test
+
+The system under test is a release pipeline. Shipyard, a small WSGI service, is what it ships:
+
+```
+app/ ──► docker build ──► image ──┬─► Syft ──► SBOM (CycloneDX, SPDX) ──► Grype ──┐
+ (hash-pinned deps,               │                                                ├─► gate ──► push to GHCR ──► attest
+  pinned base digest,             └─► Trivy (image) ──────────────────────────────┘     │ blocked:      provenance + SBOM
+  non-root, no pip)                                                                      │ nothing is
+                                                                                         ▼ pushed       verify (read-only job)
+```
+
+| Part | File | What it does |
+|---|---|---|
+| Service | `app/shipyard/app.py` | Three GET routes on Werkzeug, served by Gunicorn. `/api/version` reports the commit the image was built from |
+| Image | `app/Dockerfile` | Base image pinned by digest; `pip install --require-hashes --no-deps`; pip removed from both interpreters; runs as uid 10001 |
+| Release pins | `app/requirements.txt` | gunicorn 27.0.1, werkzeug 3.1.9, markupsafe 3.0.4, each with its SHA-256 hashes |
+| Vulnerable pins | `app/vulnerable/pins.txt` | gunicorn 21.2.0 (CVE-2024-1135, CVE-2024-6827) and werkzeug 3.0.2 (CVE-2024-34069): test data, named so Dependabot does not read it |
+| Scanners | `scanners/Dockerfile` | Trivy, Syft and Grype pinned by tag and digest, in a file Dependabot updates |
+| Policy | `policies/release.toml` | What blocks a release, and the waivers (with end dates) |
+| CI | `.github/workflows/ci.yml` | Every push and PR, and weekly: lint, types, unit tests, then both images through the real scanners and the gate |
+| Release | `.github/workflows/release.yml` | main only: build, gate, push, attest; then a separate read-only job verifies the release |
+
+## The checks
+
+| Layer | Where | Runs |
+|---|---|---|
+| Unit: adapters, SBOM model, policy, provenance, CLI | `tests/unit/` on `tests/fixtures/` (trimmed real output) | every push and PR |
+| Pipeline: real images and scanner output | `tests/pipeline/`, `scripts/scan_images.py` | every push and PR, weekly |
+| Gate on both images | `supplychain gate` in `ci.yml` (the vulnerable image must be blocked) | every push and PR, weekly |
+| Release verification, positive and negative | `scripts/verify_release.py` in `release.yml` | every release from main |
+
+## Design patterns
+
+| Pattern | Where | Why |
+|---|---|---|
+| Adapter | `TrivyReport`, `GrypeReport`, `CycloneDxLoader`, `SpdxLoader` | Each tool's JSON becomes `Finding` or `Sbom`; policy and checks never see a tool's layout |
+| Factory | `load_report`, `load_sbom` | The format is recognised from the content; an unknown file is refused, never read as "no findings" |
+| Strategy | `Rule` objects in the policy | A rule is a small object ("this class, this severity or worse, with a fix"); the policy file combines them |
+| Value objects | `Finding`, `Component`, `Attestation`, `TrustedBuilder` | Frozen dataclasses: compared by value, safe to put in sets, easy to build in a test |
+| Policy as data | `policies/release.toml` | A security reviewer changes the policy in a diff without reading Python |
+| Test data builder | `finding()` in `test_policy.py` | Each test changes only the field it is about |
+| Recorded real data | `tests/fixtures/`, `scripts/refresh_fixtures.py` | Unit tests read trimmed real scanner output; a script refreshes it, nothing is written by hand |
+| One claim per negative test | `test_provenance.py`, `verify_release.py` | Each negative case changes one thing and expects exactly that thing to be reported |
+| Expected-outcome table | `scripts/verify_release.py` | Positive and negative checks in one list; a negative check passes only when verification is refused |
+
+## Decisions
+
+**Two scanners, two databases.** Trivy and Grype use different vulnerability data. The gate merges their findings:
+the same advisory counts once, even when one scanner calls it by its CVE id and the other by its GHSA id. The
+pipeline checks that each scanner finds the planted advisories on its own (TC-603), so the gate does not depend
+on one database being right.
+
+**Each SBOM goes to a scanner that reads it correctly.** Scanning Syft's SBOM with Trivy misses every Debian
+advisory in a package whose source package has a different name. Syft writes the source as a purl qualifier
+(`upstream=glibc`), and Trivy does not read it. On the release image that is 36 findings instead of 248. So Grype
+scans Syft's SBOM, and Trivy scans the image. Trivy's own SBOM gives exactly the image-scan result (TC-606). The gap
+is pinned down by a test (TC-607), so a scanner update that changes it is noticed.
+
+**Libraries strict, base image pragmatic.** A HIGH library advisory with a fix blocks the release. The fix is a pin
+change. A CRITICAL library advisory blocks even without a fix: waive it with a reason, or replace the library. For
+base-image packages, only a CRITICAL with a Debian fix blocks. Most base-image findings have no fix yet, so blocking
+on them would block every release for things nobody can change. They stay visible in every report.
+
+**Waivers expire.** A waiver names one advisory in one package, gives a reason and an end date. After that date,
+the waiver itself blocks the release. A waiver nothing needs any more is listed for removal.
+
+**Nothing unverified gets published.** The release job runs the SBOM check and the gate before `docker push`. An
+image in the registry has always passed them. The release concurrency group never cancels a run halfway, so no
+image is left pushed without its attestations.
+
+**Verify as a consumer, not as the builder.** The verify job has read-only permissions. It checks the signer
+workflow, the source ref, the runner type and the commit, not only the repository. `gh attestation verify --repo`
+alone accepts an attestation from any workflow of the repository, on any branch. The provenance policy also checks
+that the predicate and the signing certificate name the same commit. The certificate comes from Sigstore and
+GitHub's OIDC token, so the build cannot write it itself.
+
+**Hash pins and no pip.** `--require-hashes` makes a re-uploaded package with the same version but different bytes
+stop the build (TC-610). pip is removed from the runtime image: from the virtual environment, and from the base
+image's own interpreter. A mutation check showed that testing `python -m pip` alone only reached the virtual
+environment (TC-609).
+
+**The vulnerable image is test data.** Its pins live in `app/vulnerable/pins.txt`, a name that neither Dependabot
+nor the dependency graph treats as a manifest. An automatic "fix" would quietly turn the negative test into a
+second release image.
+
+## What this builds on
+
+- [security-testing-zap](https://github.com/niranjankagri/security-testing-zap): application security testing (DAST)
+  of a running app; this repository tests what goes into the artifact and where it was built
+- [jenkins-kubernetes-pipeline](https://github.com/niranjankagri/jenkins-kubernetes-pipeline): a pipeline that builds
+  and deploys a service; this repository tests the release half: what goes into the image, and proof of where it
+  was built
+- [rag-chatbot-quality-gate](https://github.com/niranjankagri/rag-chatbot-quality-gate): the gate as configuration
+  and planted failures, applied to vulnerabilities instead of answers
