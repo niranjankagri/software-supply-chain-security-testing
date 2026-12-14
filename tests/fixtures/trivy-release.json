@@ -1,0 +1,216 @@
+{
+ "SchemaVersion": 2,
+ "Trivy": {
+  "Version": "0.77.0"
+ },
+ "ArtifactName": "shipyard:release",
+ "ArtifactType": "container_image",
+ "Results": [
+  {
+   "Target": "shipyard:release (debian 13.8)",
+   "Class": "os-pkgs",
+   "Type": "debian",
+   "Vulnerabilities": [
+    {
+     "VulnerabilityID": "CVE-2011-3374",
+     "PkgID": "apt@3.0.4",
+     "PkgName": "apt",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/apt@3.0.4?arch=amd64&distro=debian-13.8",
+      "UID": "1596960204cd6bed"
+     },
+     "InstalledVersion": "3.0.4",
+     "Status": "affected",
+     "SeveritySource": "debian",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2011-3374",
+     "Fingerprint": "sha256:a62d97e8ba96c7d7cd447167466eb9d1e914ca6c6f133d03c5ccaea4c628a402",
+     "Title": "It was found that apt-key in apt, all versions, do not correctly valid ...",
+     "Severity": "LOW",
+     "CweIDs": [
+      "CWE-347"
+     ],
+     "VendorSeverity": {
+      "debian": 1,
+      "nvd": 1
+     },
+     "PublishedDate": "2019-11-26T00:15:11.03Z",
+     "LastModifiedDate": "2024-11-21T01:30:22.61Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-3184",
+     "PkgID": "bsdutils@1:2.41.5-0+deb13u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&epoch=1",
+      "UID": "a4b47561565a3535"
+     },
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "SeveritySource": "nvd",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-3184",
+     "Fingerprint": "sha256:5885acb00c19800928eeb30ee4b980f6699d7f95f50550e60627d64ab5148b6a",
+     "Title": "util-linux: util-linux: Access control bypass due to improper hostname canonicalization",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-289"
+     ],
+     "VendorSeverity": {
+      "azure": 1,
+      "nvd": 2,
+      "photon": 2,
+      "redhat": 1,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-04-03T19:17:23.377Z",
+     "LastModifiedDate": "2026-11-25T17:17:54.293Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-76642",
+     "PkgID": "bsdutils@1:2.41.5-0+deb13u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&epoch=1",
+      "UID": "a4b47561565a3535"
+     },
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-76642",
+     "Fingerprint": "sha256:883f21bd6aadeaa8dec6a24bdcdc71eae09cbbd35f899b6f89ddbeb60e409cfd",
+     "Title": "util-linux: util-linux: failed external mount helper still runs privileged X-mount post-hooks",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-390"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "azure": 2,
+      "bottlerocket": 3,
+      "oracle-oval": 3,
+      "photon": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-09-03T13:06:08.44Z",
+     "LastModifiedDate": "2026-09-24T20:28:01.78Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-100290",
+     "VendorIDs": [
+      "DSA-6693-1"
+     ],
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "FixedVersion": "2.41-12+deb13u6",
+     "Status": "fixed",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-100290",
+     "Fingerprint": "sha256:5da6f9a8275e63457b6553ebd31ecbe65dc39a0a482789bc7aa5aaaa353b8a57",
+     "Title": "glibc: glibc: Denial of Service via memory allocation failure during regular expression processing",
+     "Severity": "LOW",
+     "CweIDs": [
+      "CWE-415"
+     ],
+     "VendorSeverity": {
+      "redhat": 1,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-11-11T16:17:24.667Z",
+     "LastModifiedDate": "2026-11-17T15:17:27.667Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-115819",
+     "VendorIDs": [
+      "DSA-6693-1"
+     ],
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "FixedVersion": "2.41-12+deb13u6",
+     "Status": "fixed",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115819",
+     "Fingerprint": "sha256:633c25738125c042282cb734c2c3062311fa1913a6a908f79da31eca97c1ae3d",
+     "Title": "glibc: glibc: Memory corruption via out-of-bounds write in wide scanf functions",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-193"
+     ],
+     "VendorSeverity": {
+      "redhat": 2,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-11-11T16:17:24.98Z",
+     "LastModifiedDate": "2026-11-17T15:17:31.913Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-136270",
+     "VendorIDs": [
+      "DSA-6693-1"
+     ],
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "FixedVersion": "2.41-12+deb13u6",
+     "Status": "fixed",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-136270",
+     "Fingerprint": "sha256:81bb53bc014da06d11f6ac7a5373771b7bcc68096b05b6f7c327648729cb7e9d",
+     "Title": "glibc: Privilege escalation in AT_SECURE programs using OUTPUT_CHARSET environment variable",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-184",
+      "CWE-270"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "oracle-oval": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 3
+     },
+     "PublishedDate": "2026-12-08T18:22:36.737Z",
+     "LastModifiedDate": "2026-12-11T18:23:09.797Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-146837",
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146837",
+     "Fingerprint": "sha256:e9a12872dcd61143da6793276dab0629e52f15bec4f2b21a21727f543b9316d3",
+     "Title": "The catopen function in the GNU C Library version 2.0 and later accept ...",
+     "Severity": "UNKNOWN",
+     "CweIDs": [
+      "CWE-23"
+     ],
+     "PublishedDate": "2026-12-08T22:19:36.537Z",
+     "LastModifiedDate": "2026-12-11T18:24:10.93Z"
+    }
+   ]
+  },
+  {
+   "Target": "Python",
+   "Class": "lang-pkgs",
+   "Type": "python-pkg",
+   "Vulnerabilities": null
+  }
+ ]
+}

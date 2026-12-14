@@ -1,0 +1,397 @@
+{
+ "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.7",
+ "serialNumber": "urn:uuid:c063f016-e1c5-4f54-97e8-5ac98f2987cb",
+ "version": 1,
+ "metadata": {
+  "timestamp": "2026-12-14T09:43:58Z",
+  "tools": {
+   "components": [
+    {
+     "type": "application",
+     "author": "anchore",
+     "name": "syft",
+     "version": "1.57.2"
+    }
+   ]
+  },
+  "component": {
+   "bom-ref": "f68685245a6a790f",
+   "type": "container",
+   "name": "shipyard",
+   "version": "vulnerable"
+  }
+ },
+ "components": [
+  {
+   "bom-ref": "pkg:pypi/gunicorn@21.2.0?package-id=30563458fa6258bd",
+   "type": "library",
+   "author": "Benoit Chesneau <benoitc@gunicorn.org>",
+   "name": "gunicorn",
+   "version": "21.2.0",
+   "licenses": [
+    {
+     "license": {
+      "id": "MIT"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/gunicorn@21.2.0"
+  },
+  {
+   "bom-ref": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&package-id=f079e1686377390c&upstream=glibc",
+   "type": "library",
+   "publisher": "GNU Libc Maintainers <debian-glibc@lists.debian.org>",
+   "name": "libc6",
+   "version": "2.41-12+deb13u5",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-2-Clause"
+     }
+    },
+    {
+     "license": {
+      "id": "BSL-1.0"
+     }
+    },
+    {
+     "license": {
+      "id": "FSFAP"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-2.0-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-3.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-3.0-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "ISC"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-2.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-2.0-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-2.1-only"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-3.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-3.0-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "SunPro"
+     }
+    },
+    {
+     "license": {
+      "id": "Unicode-DFS-2016"
+     }
+    },
+    {
+     "license": {
+      "name": "BSD-3-clause-Berkeley"
+     }
+    },
+    {
+     "license": {
+      "name": "BSD-3-clause-Carnegie"
+     }
+    },
+    {
+     "license": {
+      "name": "BSD-3-clause-Oracle"
+     }
+    },
+    {
+     "license": {
+      "name": "BSD-3-clause-WIDE"
+     }
+    },
+    {
+     "license": {
+      "name": "BSD-like-Spencer"
+     }
+    },
+    {
+     "license": {
+      "name": "CORE-MATH"
+     }
+    },
+    {
+     "license": {
+      "name": "Carnegie"
+     }
+    },
+    {
+     "license": {
+      "name": "DEC"
+     }
+    },
+    {
+     "license": {
+      "name": "GPL-2+-with-link-exception"
+     }
+    },
+    {
+     "license": {
+      "name": "IBM"
+     }
+    },
+    {
+     "license": {
+      "name": "Inner-Net"
+     }
+    },
+    {
+     "license": {
+      "name": "LGPL-2.1+-with-link-exception"
+     }
+    },
+    {
+     "license": {
+      "name": "MIT-like-Lord"
+     }
+    },
+    {
+     "license": {
+      "name": "PCRE"
+     }
+    },
+    {
+     "license": {
+      "name": "Univ-Coimbra"
+     }
+    },
+    {
+     "license": {
+      "name": "public-domain"
+     }
+    }
+   ],
+   "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&upstream=glibc",
+   "externalReferences": [
+    {
+     "url": "pkg:deb/debian/glibc@2.41-12%2Bdeb13u5?arch=source&distro=debian-13.8",
+     "type": "source-distribution"
+    }
+   ]
+  },
+  {
+   "bom-ref": "pkg:pypi/markupsafe@3.0.4?package-id=bc1678debf4e6e4a",
+   "type": "library",
+   "name": "markupsafe",
+   "version": "3.0.4",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/markupsafe@3.0.4"
+  },
+  {
+   "bom-ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1?arch=amd64&distro=debian-13.8&package-id=4f36824d9f3b2d65",
+   "type": "library",
+   "publisher": "Debian OpenSSL Team <pkg-openssl-devel@alioth-lists.debian.net>",
+   "name": "openssl",
+   "version": "3.5.9-1~deb13u1",
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-1.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-1.0-or-later"
+     }
+    },
+    {
+     "license": {
+      "name": "Artistic"
+     }
+    }
+   ],
+   "purl": "pkg:deb/debian/openssl@3.5.9-1~deb13u1?arch=amd64&distro=debian-13.8"
+  },
+  {
+   "bom-ref": "pkg:pypi/packaging@26.4?package-id=363c31bb46ca52f8",
+   "type": "library",
+   "author": "Donald Stufft <donald@stufft.io>",
+   "name": "packaging",
+   "version": "26.4",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR BSD-2-Clause"
+    }
+   ],
+   "purl": "pkg:pypi/packaging@26.4"
+  },
+  {
+   "bom-ref": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8&package-id=213d133cc46bf69b",
+   "type": "library",
+   "publisher": "Janos Lenart <ocsi@debian.org>",
+   "name": "tar",
+   "version": "1.35+dfsg-3.1",
+   "licenses": [
+    {
+     "license": {
+      "id": "GPL-2.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-2.0-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-3.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "GPL-3.0-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-2.1-only"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-2.1-or-later"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-3.0-only"
+     }
+    },
+    {
+     "license": {
+      "id": "LGPL-3.0-or-later"
+     }
+    }
+   ],
+   "purl": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8"
+  },
+  {
+   "bom-ref": "pkg:pypi/werkzeug@3.0.2?package-id=9dd50b46c5ae9e1c",
+   "type": "library",
+   "name": "werkzeug",
+   "version": "3.0.2",
+   "licenses": [
+    {
+     "license": {
+      "id": "BSD-3-Clause"
+     }
+    }
+   ],
+   "purl": "pkg:pypi/werkzeug@3.0.2"
+  },
+  {
+   "bom-ref": "os:debian@13.8",
+   "type": "operating-system",
+   "name": "debian",
+   "version": "13.8",
+   "description": "Debian GNU/Linux 13 (trixie)",
+   "swid": {
+    "tagId": "debian",
+    "name": "debian",
+    "version": "13.8"
+   },
+   "externalReferences": [
+    {
+     "url": "https://bugs.debian.org/",
+     "type": "issue-tracker"
+    },
+    {
+     "url": "https://www.debian.org/",
+     "type": "website"
+    },
+    {
+     "url": "https://www.debian.org/support",
+     "comment": "support",
+     "type": "other"
+    }
+   ]
+  }
+ ],
+ "dependencies": [
+  {
+   "ref": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&package-id=f079e1686377390c&upstream=glibc",
+   "dependsOn": []
+  },
+  {
+   "ref": "pkg:deb/debian/openssl@3.5.9-1~deb13u1?arch=amd64&distro=debian-13.8&package-id=4f36824d9f3b2d65",
+   "dependsOn": [
+    "pkg:deb/debian/libc6@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&package-id=f079e1686377390c&upstream=glibc"
+   ]
+  },
+  {
+   "ref": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8&package-id=213d133cc46bf69b",
+   "dependsOn": [
+    "pkg:deb/debian/libc6@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&package-id=f079e1686377390c&upstream=glibc"
+   ]
+  },
+  {
+   "ref": "pkg:pypi/gunicorn@21.2.0?package-id=30563458fa6258bd",
+   "dependsOn": [
+    "pkg:pypi/packaging@26.4?package-id=363c31bb46ca52f8"
+   ]
+  },
+  {
+   "ref": "pkg:pypi/werkzeug@3.0.2?package-id=9dd50b46c5ae9e1c",
+   "dependsOn": [
+    "pkg:pypi/markupsafe@3.0.4?package-id=bc1678debf4e6e4a"
+   ]
+  }
+ ]
+}

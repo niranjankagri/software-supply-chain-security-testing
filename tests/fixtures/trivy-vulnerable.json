@@ -1,0 +1,494 @@
+{
+ "SchemaVersion": 2,
+ "Trivy": {
+  "Version": "0.77.0"
+ },
+ "ArtifactName": "shipyard:vulnerable",
+ "ArtifactType": "container_image",
+ "Results": [
+  {
+   "Target": "shipyard:vulnerable (debian 13.8)",
+   "Class": "os-pkgs",
+   "Type": "debian",
+   "Vulnerabilities": [
+    {
+     "VulnerabilityID": "CVE-2011-3374",
+     "PkgID": "apt@3.0.4",
+     "PkgName": "apt",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/apt@3.0.4?arch=amd64&distro=debian-13.8",
+      "UID": "1596960204cd6bed"
+     },
+     "InstalledVersion": "3.0.4",
+     "Status": "affected",
+     "SeveritySource": "debian",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2011-3374",
+     "Fingerprint": "sha256:719c53e72eb372a6471c00f59cd8181a53069f330c051ad4d1e81475d1c87242",
+     "Title": "It was found that apt-key in apt, all versions, do not correctly valid ...",
+     "Severity": "LOW",
+     "CweIDs": [
+      "CWE-347"
+     ],
+     "VendorSeverity": {
+      "debian": 1,
+      "nvd": 1
+     },
+     "PublishedDate": "2019-11-26T00:15:11.03Z",
+     "LastModifiedDate": "2024-11-21T01:30:22.61Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-3184",
+     "PkgID": "bsdutils@1:2.41.5-0+deb13u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&epoch=1",
+      "UID": "a4b47561565a3535"
+     },
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "SeveritySource": "nvd",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-3184",
+     "Fingerprint": "sha256:93e6aed104a495d7c7e8c43d0cd3a1204ebac4ebade2a2dffdd59d6773730c25",
+     "Title": "util-linux: util-linux: Access control bypass due to improper hostname canonicalization",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-289"
+     ],
+     "VendorSeverity": {
+      "azure": 1,
+      "nvd": 2,
+      "photon": 2,
+      "redhat": 1,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-04-03T19:17:23.377Z",
+     "LastModifiedDate": "2026-11-25T17:17:54.293Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-76642",
+     "PkgID": "bsdutils@1:2.41.5-0+deb13u1",
+     "PkgName": "bsdutils",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/bsdutils@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&epoch=1",
+      "UID": "a4b47561565a3535"
+     },
+     "InstalledVersion": "1:2.41.5-0+deb13u1",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-76642",
+     "Fingerprint": "sha256:33ccd3539e06cbba990390c5bc76578e5a63e954ad3c897bb887018febdaaedd",
+     "Title": "util-linux: util-linux: failed external mount helper still runs privileged X-mount post-hooks",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-390"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "azure": 2,
+      "bottlerocket": 3,
+      "oracle-oval": 3,
+      "photon": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-09-03T13:06:08.44Z",
+     "LastModifiedDate": "2026-09-24T20:28:01.78Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-100290",
+     "VendorIDs": [
+      "DSA-6693-1"
+     ],
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "FixedVersion": "2.41-12+deb13u6",
+     "Status": "fixed",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-100290",
+     "Fingerprint": "sha256:ed184cfe09b861185cb38b80bf98cb838d12577d41022cd2220fceb02f064974",
+     "Title": "glibc: glibc: Denial of Service via memory allocation failure during regular expression processing",
+     "Severity": "LOW",
+     "CweIDs": [
+      "CWE-415"
+     ],
+     "VendorSeverity": {
+      "redhat": 1,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-11-11T16:17:24.667Z",
+     "LastModifiedDate": "2026-11-17T15:17:27.667Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-115819",
+     "VendorIDs": [
+      "DSA-6693-1"
+     ],
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "FixedVersion": "2.41-12+deb13u6",
+     "Status": "fixed",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-115819",
+     "Fingerprint": "sha256:75b7bdbc05b7bea8f54c36cae040a920d0dcb86f543f11b0c170f98ec00fffd3",
+     "Title": "glibc: glibc: Memory corruption via out-of-bounds write in wide scanf functions",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-193"
+     ],
+     "VendorSeverity": {
+      "redhat": 2,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-11-11T16:17:24.98Z",
+     "LastModifiedDate": "2026-11-17T15:17:31.913Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-136270",
+     "VendorIDs": [
+      "DSA-6693-1"
+     ],
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "FixedVersion": "2.41-12+deb13u6",
+     "Status": "fixed",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-136270",
+     "Fingerprint": "sha256:806539a38809b780231a318438db738e3e91d5caf82b7a69236e311a4c685c90",
+     "Title": "glibc: Privilege escalation in AT_SECURE programs using OUTPUT_CHARSET environment variable",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-184",
+      "CWE-270"
+     ],
+     "VendorSeverity": {
+      "alma": 3,
+      "amazon": 3,
+      "oracle-oval": 3,
+      "redhat": 3,
+      "rocky": 3,
+      "ubuntu": 3
+     },
+     "PublishedDate": "2026-12-08T18:22:36.737Z",
+     "LastModifiedDate": "2026-12-11T18:23:09.797Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-146837",
+     "PkgID": "libc-bin@2.41-12+deb13u5",
+     "PkgName": "libc-bin",
+     "PkgIdentifier": {
+      "PURL": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8",
+      "UID": "60c68815a47d3642"
+     },
+     "InstalledVersion": "2.41-12+deb13u5",
+     "Status": "affected",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-146837",
+     "Fingerprint": "sha256:90253644ff1d579e5770035ae2171243fcb3615de0cb69a11f8cb2d39479b991",
+     "Title": "The catopen function in the GNU C Library version 2.0 and later accept ...",
+     "Severity": "UNKNOWN",
+     "CweIDs": [
+      "CWE-23"
+     ],
+     "PublishedDate": "2026-12-08T22:19:36.537Z",
+     "LastModifiedDate": "2026-12-11T18:24:10.93Z"
+    }
+   ]
+  },
+  {
+   "Target": "Python",
+   "Class": "lang-pkgs",
+   "Type": "python-pkg",
+   "Vulnerabilities": [
+    {
+     "VulnerabilityID": "CVE-2024-34069",
+     "VendorIDs": [
+      "GHSA-2g68-c3qc-8985"
+     ],
+     "PkgName": "Werkzeug",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/werkzeug-3.0.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/werkzeug@3.0.2",
+      "UID": "f67a53abca81b601"
+     },
+     "InstalledVersion": "3.0.2",
+     "FixedVersion": "3.0.3",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-34069",
+     "Fingerprint": "sha256:5968e781bcfed8659b2f406a58c97d4fbd385bf157311f3a9963e483672505d6",
+     "Title": "python-werkzeug: user may execute code on a developer's machine",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-352"
+     ],
+     "VendorSeverity": {
+      "amazon": 3,
+      "azure": 3,
+      "cbl-mariner": 3,
+      "ghsa": 3,
+      "photon": 3,
+      "redhat": 3,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2024-05-06T15:15:23.99Z",
+     "LastModifiedDate": "2026-06-17T07:32:50.85Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-49766",
+     "VendorIDs": [
+      "GHSA-f9vj-2wh5-fj8j"
+     ],
+     "PkgName": "Werkzeug",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/werkzeug-3.0.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/werkzeug@3.0.2",
+      "UID": "f67a53abca81b601"
+     },
+     "InstalledVersion": "3.0.2",
+     "FixedVersion": "3.0.6",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-49766",
+     "Fingerprint": "sha256:2116b7670d4c2dc09799a0dd1fc669894c88ddf7dfacbb0d04d1a56db7864165",
+     "Title": "werkzeug: python-werkzeug: Werkzeug safe_join not safe on Windows",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-22"
+     ],
+     "VendorSeverity": {
+      "ghsa": 2,
+      "nvd": 2,
+      "redhat": 2
+     },
+     "PublishedDate": "2024-10-25T20:15:04.41Z",
+     "LastModifiedDate": "2026-06-17T08:00:24.517Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-49767",
+     "VendorIDs": [
+      "GHSA-q34m-jh98-gwm2"
+     ],
+     "PkgName": "Werkzeug",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/werkzeug-3.0.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/werkzeug@3.0.2",
+      "UID": "f67a53abca81b601"
+     },
+     "InstalledVersion": "3.0.2",
+     "FixedVersion": "3.0.6",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-49767",
+     "Fingerprint": "sha256:9347c612cafc088d86506ad54224371a4404457f91b771733c409adfcd827ba5",
+     "Title": "werkzeug: python-werkzeug: Werkzeug possible resource exhaustion when parsing file data in forms",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-400",
+      "CWE-770"
+     ],
+     "VendorSeverity": {
+      "azure": 3,
+      "cbl-mariner": 3,
+      "ghsa": 2,
+      "nvd": 3,
+      "photon": 3,
+      "redhat": 2,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2024-10-25T20:15:04.53Z",
+     "LastModifiedDate": "2026-06-17T08:00:24.643Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2025-66221",
+     "VendorIDs": [
+      "GHSA-hgf8-39gv-g3f2"
+     ],
+     "PkgName": "Werkzeug",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/werkzeug-3.0.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/werkzeug@3.0.2",
+      "UID": "f67a53abca81b601"
+     },
+     "InstalledVersion": "3.0.2",
+     "FixedVersion": "3.1.4",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-66221",
+     "Fingerprint": "sha256:d0507e37e2e7170342a3dc14c1a2efc8818a122705f8c34161e91b1c0ee6d46b",
+     "Title": "Werkzeug: Werkzeug: Denial of service via Windows device names in path segments",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-67"
+     ],
+     "VendorSeverity": {
+      "ghsa": 2,
+      "nvd": 2,
+      "redhat": 2
+     },
+     "PublishedDate": "2025-11-29T03:16:00.05Z",
+     "LastModifiedDate": "2026-10-07T20:10:01.97Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-102598",
+     "VendorIDs": [
+      "GHSA-g6x2-hccm-hh4m"
+     ],
+     "PkgName": "Werkzeug",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/werkzeug-3.0.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/werkzeug@3.0.2",
+      "UID": "f67a53abca81b601"
+     },
+     "InstalledVersion": "3.0.2",
+     "FixedVersion": "3.1.9",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-102598",
+     "Fingerprint": "sha256:aafa57099b5c930b8d434e1563a0bb0d6e1544376033863e416e502bb4e76656",
+     "Title": "werkzeug: werkzeug: Denial of Service via safe_join() Windows special device paths",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-67"
+     ],
+     "VendorSeverity": {
+      "ghsa": 2,
+      "redhat": 2,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2026-09-29T16:17:06.01Z",
+     "LastModifiedDate": "2026-09-30T19:38:27.293Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-21860",
+     "VendorIDs": [
+      "GHSA-87hc-h4r5-73f7"
+     ],
+     "PkgName": "Werkzeug",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/werkzeug-3.0.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/werkzeug@3.0.2",
+      "UID": "f67a53abca81b601"
+     },
+     "InstalledVersion": "3.0.2",
+     "FixedVersion": "3.1.5",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-21860",
+     "Fingerprint": "sha256:c2a26931dd0592c945a944ccea51b0cad565da635d3f9130d5237427afdb2987",
+     "Title": " Werkzeug safe_join() allows Windows special device names with compound extensions",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-67"
+     ],
+     "VendorSeverity": {
+      "ghsa": 2,
+      "nvd": 2
+     },
+     "PublishedDate": "2026-01-08T19:15:59Z",
+     "LastModifiedDate": "2026-06-17T10:19:02.74Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2026-27199",
+     "VendorIDs": [
+      "GHSA-29vq-49wr-vm6x"
+     ],
+     "PkgName": "Werkzeug",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/werkzeug-3.0.2.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/werkzeug@3.0.2",
+      "UID": "f67a53abca81b601"
+     },
+     "InstalledVersion": "3.0.2",
+     "FixedVersion": "3.1.6",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-27199",
+     "Fingerprint": "sha256:24dc91b9d74dc7f72353c09922188f2bc6a51fe643171bd59f1d0cf1d74970db",
+     "Title": " Werkzeug safe_join() allows Windows special device names",
+     "Severity": "MEDIUM",
+     "CweIDs": [
+      "CWE-67"
+     ],
+     "VendorSeverity": {
+      "ghsa": 2,
+      "nvd": 2
+     },
+     "PublishedDate": "2026-02-21T06:17:00.71Z",
+     "LastModifiedDate": "2026-06-17T10:26:50.207Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-1135",
+     "VendorIDs": [
+      "GHSA-w3h3-4rj7-4ph4"
+     ],
+     "PkgName": "gunicorn",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/gunicorn-21.2.0.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/gunicorn@21.2.0",
+      "UID": "3275219ad433ca1"
+     },
+     "InstalledVersion": "21.2.0",
+     "FixedVersion": "22.0.0",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-1135",
+     "Fingerprint": "sha256:e429ba2a8e566f90226ce53f5b4f079619eca6dd93d3bda12fbcee85321ddf7f",
+     "Title": "python-gunicorn: HTTP Request Smuggling due to improper validation of Transfer-Encoding headers",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-444"
+     ],
+     "VendorSeverity": {
+      "ghsa": 3,
+      "redhat": 3,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2024-04-16T00:15:07.797Z",
+     "LastModifiedDate": "2026-06-17T07:03:32.61Z"
+    },
+    {
+     "VulnerabilityID": "CVE-2024-6827",
+     "VendorIDs": [
+      "GHSA-hc5x-x2vx-497g"
+     ],
+     "PkgName": "gunicorn",
+     "PkgPath": "opt/venv/lib/python3.13/site-packages/gunicorn-21.2.0.dist-info/METADATA",
+     "PkgIdentifier": {
+      "PURL": "pkg:pypi/gunicorn@21.2.0",
+      "UID": "3275219ad433ca1"
+     },
+     "InstalledVersion": "21.2.0",
+     "FixedVersion": "22.0.0",
+     "Status": "fixed",
+     "SeveritySource": "ghsa",
+     "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-6827",
+     "Fingerprint": "sha256:80c3e146de0e3ff4325924003fe8f3545244f47a743c4517ae19d8428a968b9a",
+     "Title": "gunicorn: HTTP Request Smuggling in benoitc/gunicorn",
+     "Severity": "HIGH",
+     "CweIDs": [
+      "CWE-444"
+     ],
+     "VendorSeverity": {
+      "ghsa": 3,
+      "redhat": 3,
+      "ubuntu": 2
+     },
+     "PublishedDate": "2025-03-20T10:15:33.357Z",
+     "LastModifiedDate": "2026-06-17T08:18:47.62Z"
+    }
+   ]
+  }
+ ]
+}

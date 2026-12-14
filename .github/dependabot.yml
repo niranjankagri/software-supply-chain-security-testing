@@ -1,0 +1,30 @@
+# Keeps dependencies, base images, scanners and CI actions current. Once a month, minor and patch updates are
+# grouped into one pull request per ecosystem; a major version comes as its own pull request. CI scans every update.
+version: 2
+updates:
+  # The checks' dev tools (pyproject.toml) and Shipyard's hashed pins (app/requirements.txt). The vulnerable
+  # image's pins (app/vulnerable/pins.txt) are test data and deliberately not a manifest Dependabot reads.
+  - package-ecosystem: pip
+    directories: ["/", "/app"]
+    schedule:
+      interval: monthly
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
+
+  # Base image digest (app/Dockerfile) and scanner images (scanners/Dockerfile)
+  - package-ecosystem: docker
+    directories: ["/app", "/scanners"]
+    schedule:
+      interval: monthly
+    groups:
+      images-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      github-actions-minor-patch:
+        update-types: [minor, patch]

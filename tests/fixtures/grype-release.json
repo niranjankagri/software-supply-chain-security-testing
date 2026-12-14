@@ -1,0 +1,382 @@
+{
+ "matches": [
+  {
+   "vulnerability": {
+    "id": "CVE-2025-15367",
+    "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2025-15367",
+    "namespace": "nvd:cpe",
+    "severity": "Medium",
+    "fix": {
+     "versions": [
+      "3.15.0a6"
+     ],
+     "state": "fixed",
+     "available": [
+      {
+       "version": "3.15.0a6",
+       "date": "2026-09-22",
+       "kind": "first-observed"
+      },
+      {
+       "version": "3.15.0a6",
+       "date": "2026-03-03",
+       "kind": "first-observed"
+      }
+     ]
+    }
+   },
+   "relatedVulnerabilities": [],
+   "artifact": {
+    "id": "pkg:generic/python@3.13.18?package-id=ae4740743e4c7ccc",
+    "name": "python",
+    "version": "3.13.18",
+    "type": "binary",
+    "language": "",
+    "purl": "pkg:generic/python@3.13.18"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-103995",
+    "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-103995",
+    "namespace": "nvd:cpe",
+    "severity": "Low",
+    "fix": {
+     "versions": [
+      "3.16.0"
+     ],
+     "state": "fixed",
+     "available": [
+      {
+       "version": "3.16.0",
+       "date": "2026-10-31",
+       "kind": "first-observed"
+      }
+     ]
+    }
+   },
+   "relatedVulnerabilities": [],
+   "artifact": {
+    "id": "pkg:generic/python@3.13.18?package-id=ae4740743e4c7ccc",
+    "name": "python",
+    "version": "3.13.18",
+    "type": "binary",
+    "language": "",
+    "purl": "pkg:generic/python@3.13.18"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-19552",
+    "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-19552",
+    "namespace": "nvd:cpe",
+    "severity": "Negligible",
+    "fix": {
+     "versions": [
+      "3.16.0a2"
+     ],
+     "state": "fixed",
+     "available": [
+      {
+       "version": "3.16.0a2",
+       "date": "2026-11-17",
+       "kind": "first-observed"
+      }
+     ]
+    }
+   },
+   "relatedVulnerabilities": [],
+   "artifact": {
+    "id": "pkg:generic/python@3.13.18?package-id=ae4740743e4c7ccc",
+    "name": "python",
+    "version": "3.13.18",
+    "type": "binary",
+    "language": "",
+    "purl": "pkg:generic/python@3.13.18"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2011-3374",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2011-3374",
+    "namespace": "debian:distro:debian:13",
+    "severity": "Negligible",
+    "fix": {
+     "versions": [],
+     "state": "not-fixed"
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2011-3374",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2011-3374",
+     "namespace": "nvd:cpe",
+     "severity": "Low"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/apt@3.0.4?arch=amd64&distro=debian-13.8&package-id=25ed739a26f45353",
+    "name": "apt",
+    "version": "3.0.4",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/apt@3.0.4?arch=amd64&distro=debian-13.8"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-3184",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-3184",
+    "namespace": "debian:distro:debian:13",
+    "severity": "Medium",
+    "fix": {
+     "versions": [],
+     "state": "wont-fix"
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-3184",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-3184",
+     "namespace": "nvd:cpe",
+     "severity": "Medium"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&package-id=f5152615a12aeb3d&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+    "name": "bsdutils",
+    "version": "1:2.41.5-0+deb13u1",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-76642",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+    "namespace": "debian:distro:debian:13",
+    "severity": "High",
+    "fix": {
+     "versions": [],
+     "state": "wont-fix"
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-76642",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-76642",
+     "namespace": "nvd:cpe",
+     "severity": "High"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&package-id=f5152615a12aeb3d&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+    "name": "bsdutils",
+    "version": "1:2.41.5-0+deb13u1",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-115455",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+    "namespace": "debian:distro:debian:13",
+    "severity": "Negligible",
+    "fix": {
+     "versions": [],
+     "state": "wont-fix"
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-115455",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-115455",
+     "namespace": "nvd:cpe",
+     "severity": "Medium"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&package-id=8a928cc6733b8d4c&upstream=gcc-14",
+    "name": "gcc-14-base",
+    "version": "14.2.0-19",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-115456",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+    "namespace": "debian:distro:debian:13",
+    "severity": "Low",
+    "fix": {
+     "versions": [],
+     "state": "wont-fix"
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-115456",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-115456",
+     "namespace": "nvd:cpe",
+     "severity": "Low"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&package-id=8a928cc6733b8d4c&upstream=gcc-14",
+    "name": "gcc-14-base",
+    "version": "14.2.0-19",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-100290",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-100290",
+    "namespace": "debian:distro:debian:13",
+    "severity": "Low",
+    "fix": {
+     "versions": [
+      "2.41-12+deb13u6"
+     ],
+     "state": "fixed",
+     "available": [
+      {
+       "version": "2.41-12+deb13u6",
+       "date": "2026-12-08",
+       "kind": "advisory"
+      }
+     ]
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-100290",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-100290",
+     "namespace": "nvd:cpe",
+     "severity": "Low"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&package-id=ef8bd252c6bbd782&upstream=glibc",
+    "name": "libc-bin",
+    "version": "2.41-12+deb13u5",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&upstream=glibc"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-115819",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-115819",
+    "namespace": "debian:distro:debian:13",
+    "severity": "Medium",
+    "fix": {
+     "versions": [
+      "2.41-12+deb13u6"
+     ],
+     "state": "fixed",
+     "available": [
+      {
+       "version": "2.41-12+deb13u6",
+       "date": "2026-12-08",
+       "kind": "advisory"
+      }
+     ]
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-115819",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-115819",
+     "namespace": "nvd:cpe",
+     "severity": "Medium"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&package-id=ef8bd252c6bbd782&upstream=glibc",
+    "name": "libc-bin",
+    "version": "2.41-12+deb13u5",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&upstream=glibc"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-136270",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-136270",
+    "namespace": "debian:distro:debian:13",
+    "severity": "High",
+    "fix": {
+     "versions": [
+      "2.41-12+deb13u6"
+     ],
+     "state": "fixed",
+     "available": [
+      {
+       "version": "2.41-12+deb13u6",
+       "date": "2026-12-08",
+       "kind": "advisory"
+      }
+     ]
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-136270",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-136270",
+     "namespace": "nvd:cpe",
+     "severity": "High"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&package-id=ef8bd252c6bbd782&upstream=glibc",
+    "name": "libc-bin",
+    "version": "2.41-12+deb13u5",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&upstream=glibc"
+   }
+  },
+  {
+   "vulnerability": {
+    "id": "CVE-2026-148636",
+    "dataSource": "https://security-tracker.debian.org/tracker/CVE-2026-148636",
+    "namespace": "debian:distro:debian:13",
+    "severity": "High",
+    "fix": {
+     "versions": [],
+     "state": "not-fixed"
+    }
+   },
+   "relatedVulnerabilities": [
+    {
+     "id": "CVE-2026-148636",
+     "dataSource": "https://nvd.nist.gov/vuln/detail/CVE-2026-148636",
+     "namespace": "nvd:cpe",
+     "severity": "High"
+    }
+   ],
+   "artifact": {
+    "id": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&package-id=1ed310f43f3fc66d&upstream=perl",
+    "name": "perl-base",
+    "version": "5.40.1-6+deb13u1",
+    "type": "deb",
+    "language": "",
+    "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl"
+   }
+  }
+ ],
+ "descriptor": {
+  "name": "grype",
+  "version": "0.122.1"
+ }
+}

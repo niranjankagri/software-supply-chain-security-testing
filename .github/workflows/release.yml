@@ -1,0 +1,130 @@
+# Publishes Shipyard from main, and proves where it came from.
+#
+#   release: build -> SBOMs and scans -> SBOM check and vulnerability gate -> push to GHCR -> attest
+#            (SLSA build provenance and the CycloneDX SBOM for the image, provenance for the evidence archive)
+#   verify:  a separate job with read-only permissions checks the published release the way a consumer would,
+#            and checks that tampered or foreign artifacts are refused (scripts/verify_release.py, TC-611..620)
+#
+# Nothing is pushed unless the gate passes, so an image in the registry has always passed it.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One release at a time, and never cancelled halfway (a pushed image without its attestation would be left behind)
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  release:
+    name: Build, gate, publish and attest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # push the image and its attestations to GHCR
+      id-token: write # the OIDC token Sigstore turns into a short-lived signing certificate
+      attestations: write # store the attestations with the repository
+      artifact-metadata: write # the storage record that links the attestation to the pushed image
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+
+      - name: Build the release image
+        run: >-
+          docker build --file app/Dockerfile --build-arg SHIPYARD_COMMIT="$GITHUB_SHA"
+          --label org.opencontainers.image.revision="$GITHUB_SHA" --tag "$IMAGE:sha-$GITHUB_SHA" .
+
+      - name: SBOMs and scans
+        run: python scripts/scan_images.py --no-build --image release="$IMAGE:sha-$GITHUB_SHA"
+
+      - name: SBOM check
+        run: >-
+          supplychain sbom --requirements app/requirements.txt
+          --sbom reports/release/sbom.cdx.json --sbom reports/release/sbom.spdx.json
+
+      - name: Vulnerability gate (nothing is published if this fails)
+        run: >-
+          supplychain gate --title "Release gate" --policy policies/release.toml
+          --report reports/release/trivy-image.json --report reports/release/grype.json
+
+      - name: Push to GHCR
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push --quiet "$IMAGE:sha-$GITHUB_SHA"
+          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
+          docker push --quiet "$IMAGE:main"
+          # The digest the registry serves: what a consumer pulls by, and what the attestations name
+          digest=$(docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" --format '{{json .Manifest}}' | jq -r .digest)
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for the pushed image"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Pushed \`$IMAGE@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest build provenance (image)
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest the SBOM (image)
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: reports/release/sbom.cdx.json
+          push-to-registry: true
+
+      - name: Release evidence archive (SBOMs, scans, policy)
+        run: tar --sort=name -czf release-evidence.tar.gz reports/release policies/release.toml
+
+      - name: Attest build provenance (evidence archive)
+        uses: actions/attest@v4
+        with:
+          subject-path: release-evidence.tar.gz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-evidence
+          path: release-evidence.tar.gz
+
+  verify:
+    name: Verify the release as a consumer
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-evidence
+      - name: Verify, and check that tampered or foreign artifacts are refused
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          python scripts/verify_release.py --image "$IMAGE" --digest "${{ needs.release.outputs.digest }}" \
+            --commit "$GITHUB_SHA" --evidence release-evidence.tar.gz --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,83 @@
+# Checks every change: the code (lint, types, unit tests on recorded fixtures), then the real pipeline on both
+# images (SBOMs, scans, the gate failing the vulnerable image and passing the release image). Publishes nothing:
+# publishing and attesting happen in release.yml, on main only.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly, because vulnerability databases change even when the code does not: a new advisory in a pinned
+  # dependency should turn this red without anyone pushing anything.
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - name: Unit tests
+        run: pytest -m "not pipeline" --cov --cov-report=term --cov-report=xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: coverage.xml
+
+  pipeline:
+    name: Images, SBOMs and vulnerability gate
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - name: Build both images and scan them (Syft, Grype, Trivy)
+        run: python scripts/scan_images.py --commit "$GITHUB_SHA"
+
+      - name: SBOM check (release image)
+        run: >-
+          supplychain sbom --requirements app/requirements.txt
+          --sbom reports/release/sbom.cdx.json --sbom reports/release/sbom.spdx.json
+
+      - name: Gate on the release image (must pass)
+        run: >-
+          supplychain gate --title "Release image" --policy policies/release.toml
+          --report reports/release/trivy-image.json --report reports/release/grype.json
+
+      - name: Gate on the vulnerable image (must be blocked)
+        run: |
+          if supplychain gate --title "Vulnerable image (expected to be blocked)" --policy policies/release.toml \
+               --report reports/vulnerable/trivy-image.json --report reports/vulnerable/grype.json; then
+            echo "::error::The gate let the deliberately vulnerable image through"
+            exit 1
+          fi
+
+      - name: Pipeline tests
+        env:
+          REPORTS_DIR: reports
+        run: pytest -m pipeline -v
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sboms-and-scans
+          path: reports/

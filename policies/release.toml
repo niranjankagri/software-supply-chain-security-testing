@@ -1,0 +1,32 @@
+# The release policy: what blocks Shipyard's image from being published. Read by `supplychain gate`.
+#
+# Application libraries are held to a stricter rule than the base image: they are our own choice, pinned in
+# requirements.txt, and fixing one is a one-line version change. Base-image packages come from Debian and change
+# when the pinned base-image digest is updated; most of their findings have no Debian fix yet, so blocking on all of
+# them would block every release for things nobody can fix.
+
+[[rules]]
+name = "no HIGH or CRITICAL library vulnerability that has a fix"
+package_class = "library"
+min_severity = "HIGH"
+require_fix = true
+
+[[rules]]
+name = "no CRITICAL library vulnerability, fixed or not (waive it explicitly or replace the library)"
+package_class = "library"
+min_severity = "CRITICAL"
+require_fix = false
+
+[[rules]]
+name = "no CRITICAL base-image vulnerability that has a fix (update the base-image digest)"
+package_class = "base-image"
+min_severity = "CRITICAL"
+require_fix = true
+
+# Accepted risks go here, each with a reason and an end date; an expired waiver blocks the release itself:
+#
+# [[waivers]]
+# vulnerability_id = "CVE-2024-1135"
+# package = "gunicorn"
+# reason = "Only reachable behind a proxy that rejects conflicting Transfer-Encoding headers; upgrade planned"
+# expires = 2027-01-31

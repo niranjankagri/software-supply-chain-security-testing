@@ -1,0 +1,324 @@
+{
+ "spdxVersion": "SPDX-2.3",
+ "dataLicense": "CC0-1.0",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "shipyard",
+ "documentNamespace": "https://anchore.com/syft/image/shipyard-89165a17-9ae7-4077-88fe-6f4ee1593d8c",
+ "creationInfo": {
+  "licenseListVersion": "3.29",
+  "creators": [
+   "Organization: Anchore, Inc",
+   "Tool: syft-1.57.2"
+  ],
+  "created": "2026-12-14T09:41:15Z"
+ },
+ "packages": [
+  {
+   "name": "gunicorn",
+   "SPDXID": "SPDXRef-Package-python-gunicorn-546160b1484f0887",
+   "versionInfo": "27.0.1",
+   "supplier": "Person: Benoit Chesneau (benoitc@gunicorn.org)",
+   "originator": "Person: Benoit Chesneau (benoitc@gunicorn.org)",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "sourceInfo": "acquired package info from installed python package manifest file: /opt/venv/lib/python3.13/site-packages/gunicorn-27.0.1.dist-info/METADATA, /opt/venv/lib/python3.13/site-packages/gunicorn-27.0.1.dist-info/RECORD, /opt/venv/lib/python3.13/site-packages/gunicorn-27.0.1.dist-info/top_level.txt",
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "copyrightText": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:pypi/gunicorn@27.0.1"
+    }
+   ]
+  },
+  {
+   "name": "libc6",
+   "SPDXID": "SPDXRef-Package-deb-libc6-f079e1686377390c",
+   "versionInfo": "2.41-12+deb13u5",
+   "supplier": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "80094e994438fe9efff327428691e1d5945b312d"
+   },
+   "sourceInfo": "acquired package info from DPKG DB: /var/lib/dpkg/status, /usr/share/doc/libc6/copyright, /var/lib/dpkg/info/libc6:amd64.conffiles, /var/lib/dpkg/info/libc6:amd64.md5sums",
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-2-Clause AND LicenseRef-BSD-3-clause-Berkeley AND LicenseRef-BSD-3-clause-Carnegie AND LicenseRef-BSD-3-clause-Oracle AND LicenseRef-BSD-3-clause-WIDE AND LicenseRef-BSD-like-Spencer AND BSL-1.0 AND LicenseRef-CORE-MATH AND LicenseRef-Carnegie AND LicenseRef-DEC AND FSFAP AND GPL-2.0-only AND GPL-2.0-or-later AND LicenseRef-GPL-2--with-link-exception AND GPL-3.0-only AND GPL-3.0-or-later AND LicenseRef-IBM AND ISC AND LicenseRef-Inner-Net AND LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LicenseRef-LGPL-2.1--with-link-exception AND LGPL-3.0-only AND LGPL-3.0-or-later AND LicenseRef-MIT-like-Lord AND LicenseRef-PCRE AND SunPro AND Unicode-DFS-2016 AND LicenseRef-Univ-Coimbra AND LicenseRef-public-domain",
+   "copyrightText": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u5?arch=amd64&distro=debian-13.8&upstream=glibc"
+    }
+   ]
+  },
+  {
+   "name": "markupsafe",
+   "SPDXID": "SPDXRef-Package-python-markupsafe-bc1678debf4e6e4a",
+   "versionInfo": "3.0.4",
+   "supplier": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "sourceInfo": "acquired package info from installed python package manifest file: /opt/venv/lib/python3.13/site-packages/markupsafe-3.0.4.dist-info/METADATA, /opt/venv/lib/python3.13/site-packages/markupsafe-3.0.4.dist-info/RECORD, /opt/venv/lib/python3.13/site-packages/markupsafe-3.0.4.dist-info/top_level.txt",
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:pypi/markupsafe@3.0.4"
+    }
+   ]
+  },
+  {
+   "name": "openssl",
+   "SPDXID": "SPDXRef-Package-deb-openssl-4f36824d9f3b2d65",
+   "versionInfo": "3.5.9-1~deb13u1",
+   "supplier": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "fdb42ec5794142f6e16dd6a013acf5de17bb9797"
+   },
+   "sourceInfo": "acquired package info from DPKG DB: /var/lib/dpkg/status, /usr/share/doc/openssl/copyright, /var/lib/dpkg/info/openssl.conffiles, /var/lib/dpkg/info/openssl.md5sums, /var/lib/dpkg/info/openssl.list, /var/lib/dpkg/info/openssl.postinst",
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0 AND LicenseRef-Artistic AND GPL-1.0-only AND GPL-1.0-or-later",
+   "copyrightText": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:deb/debian/openssl@3.5.9-1~deb13u1?arch=amd64&distro=debian-13.8"
+    }
+   ]
+  },
+  {
+   "name": "tar",
+   "SPDXID": "SPDXRef-Package-deb-tar-213d133cc46bf69b",
+   "versionInfo": "1.35+dfsg-3.1",
+   "supplier": "Person: Janos Lenart (ocsi@debian.org)",
+   "originator": "Person: Janos Lenart (ocsi@debian.org)",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "9388140eec216e8cf6f09eb0600add06cf34fa88"
+   },
+   "sourceInfo": "acquired package info from DPKG DB: /var/lib/dpkg/status, /usr/share/doc/tar/copyright, /var/lib/dpkg/info/tar.md5sums, /var/lib/dpkg/info/tar.list, /var/lib/dpkg/info/tar.postinst, /var/lib/dpkg/info/tar.prerm",
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only AND GPL-2.0-or-later AND GPL-3.0-only AND GPL-3.0-or-later AND LGPL-2.1-only AND LGPL-2.1-or-later AND LGPL-3.0-only AND LGPL-3.0-or-later",
+   "copyrightText": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8"
+    }
+   ]
+  },
+  {
+   "name": "werkzeug",
+   "SPDXID": "SPDXRef-Package-python-werkzeug-f23dc5fc215d104f",
+   "versionInfo": "3.1.9",
+   "supplier": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "sourceInfo": "acquired package info from installed python package manifest file: /opt/venv/lib/python3.13/site-packages/werkzeug-3.1.9.dist-info/METADATA, /opt/venv/lib/python3.13/site-packages/werkzeug-3.1.9.dist-info/RECORD",
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:pypi/werkzeug@3.1.9"
+    }
+   ]
+  },
+  {
+   "name": "shipyard",
+   "SPDXID": "SPDXRef-DocumentRoot-Image-shipyard",
+   "versionInfo": "release",
+   "supplier": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "c69988e91e72d54abd991ca0560563d708fdc2b6"
+   },
+   "checksums": [
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "82faed4c1000aebec067d587cd288d75b47a62594102d2b7a869eb0a4df70626"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "NOASSERTION",
+   "copyrightText": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:oci/shipyard@sha256%3A82faed4c1000aebec067d587cd288d75b47a62594102d2b7a869eb0a4df70626?arch=amd64&tag=release"
+    }
+   ],
+   "primaryPackagePurpose": "CONTAINER"
+  }
+ ],
+ "relationships": [
+  {
+   "spdxElementId": "SPDXRef-Package-python-markupsafe-bc1678debf4e6e4a",
+   "relatedSpdxElement": "SPDXRef-Package-python-werkzeug-f23dc5fc215d104f",
+   "relationshipType": "DEPENDENCY_OF"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-deb-libc6-f079e1686377390c",
+   "relatedSpdxElement": "SPDXRef-Package-deb-tar-213d133cc46bf69b",
+   "relationshipType": "DEPENDENCY_OF"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-deb-libc6-f079e1686377390c",
+   "relatedSpdxElement": "SPDXRef-Package-deb-openssl-4f36824d9f3b2d65",
+   "relationshipType": "DEPENDENCY_OF"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot-Image-shipyard",
+   "relatedSpdxElement": "SPDXRef-Package-python-gunicorn-546160b1484f0887",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot-Image-shipyard",
+   "relatedSpdxElement": "SPDXRef-Package-deb-libc6-f079e1686377390c",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot-Image-shipyard",
+   "relatedSpdxElement": "SPDXRef-Package-python-markupsafe-bc1678debf4e6e4a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot-Image-shipyard",
+   "relatedSpdxElement": "SPDXRef-Package-deb-openssl-4f36824d9f3b2d65",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot-Image-shipyard",
+   "relatedSpdxElement": "SPDXRef-Package-deb-tar-213d133cc46bf69b",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot-Image-shipyard",
+   "relatedSpdxElement": "SPDXRef-Package-python-werkzeug-f23dc5fc215d104f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relatedSpdxElement": "SPDXRef-DocumentRoot-Image-shipyard",
+   "relationshipType": "DESCRIBES"
+  }
+ ],
+ "hasExtractedLicensingInfos": [
+  {
+   "licenseId": "LicenseRef-Artistic",
+   "extractedText": "NOASSERTION",
+   "name": "Artistic"
+  },
+  {
+   "licenseId": "LicenseRef-BSD-3-clause-Berkeley",
+   "extractedText": "NOASSERTION",
+   "name": "BSD-3-clause-Berkeley"
+  },
+  {
+   "licenseId": "LicenseRef-BSD-3-clause-Carnegie",
+   "extractedText": "NOASSERTION",
+   "name": "BSD-3-clause-Carnegie"
+  },
+  {
+   "licenseId": "LicenseRef-BSD-3-clause-Oracle",
+   "extractedText": "NOASSERTION",
+   "name": "BSD-3-clause-Oracle"
+  },
+  {
+   "licenseId": "LicenseRef-BSD-3-clause-WIDE",
+   "extractedText": "NOASSERTION",
+   "name": "BSD-3-clause-WIDE"
+  },
+  {
+   "licenseId": "LicenseRef-BSD-like-Spencer",
+   "extractedText": "NOASSERTION",
+   "name": "BSD-like-Spencer"
+  },
+  {
+   "licenseId": "LicenseRef-CORE-MATH",
+   "extractedText": "NOASSERTION",
+   "name": "CORE-MATH"
+  },
+  {
+   "licenseId": "LicenseRef-Carnegie",
+   "extractedText": "NOASSERTION",
+   "name": "Carnegie"
+  },
+  {
+   "licenseId": "LicenseRef-DEC",
+   "extractedText": "NOASSERTION",
+   "name": "DEC"
+  },
+  {
+   "licenseId": "LicenseRef-GPL",
+   "extractedText": "NOASSERTION",
+   "name": "GPL"
+  },
+  {
+   "licenseId": "LicenseRef-GPL-2--with-link-exception",
+   "extractedText": "NOASSERTION",
+   "name": "GPL-2+-with-link-exception"
+  },
+  {
+   "licenseId": "LicenseRef-IBM",
+   "extractedText": "NOASSERTION",
+   "name": "IBM"
+  },
+  {
+   "licenseId": "LicenseRef-Inner-Net",
+   "extractedText": "NOASSERTION",
+   "name": "Inner-Net"
+  },
+  {
+   "licenseId": "LicenseRef-LGPL",
+   "extractedText": "NOASSERTION",
+   "name": "LGPL"
+  },
+  {
+   "licenseId": "LicenseRef-LGPL-2.1--with-link-exception",
+   "extractedText": "NOASSERTION",
+   "name": "LGPL-2.1+-with-link-exception"
+  },
+  {
+   "licenseId": "LicenseRef-MIT-like",
+   "extractedText": "NOASSERTION",
+   "name": "MIT-like"
+  },
+  {
+   "licenseId": "LicenseRef-MIT-like-Lord",
+   "extractedText": "NOASSERTION",
+   "name": "MIT-like-Lord"
+  },
+  {
+   "licenseId": "LicenseRef-PCRE",
+   "extractedText": "NOASSERTION",
+   "name": "PCRE"
+  },
+  {
+   "licenseId": "LicenseRef-Univ-Coimbra",
+   "extractedText": "NOASSERTION",
+   "name": "Univ-Coimbra"
+  },
+  {
+   "licenseId": "LicenseRef-public-domain",
+   "extractedText": "NOASSERTION",
+   "name": "public-domain"
+  }
+ ]
+}

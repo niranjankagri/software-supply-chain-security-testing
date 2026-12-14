@@ -1,0 +1,57 @@
+[project]
+name = "software-supply-chain-security-testing"
+version = "1.0.0"
+description = "Tests a container release pipeline: SBOMs, a vulnerability gate that fails a vulnerable image, and signed build provenance that is verified before use"
+requires-python = ">=3.13"
+license = "MIT"
+# The checks themselves use only the standard library: nothing third-party runs inside the release gate.
+# (Shipyard, the service being released, has its own pinned and hashed dependencies in app/requirements.txt.)
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.7",
+    "mypy==2.4.1",
+    # The SBOM fixtures are validated against the official CycloneDX and SPDX JSON schemas
+    "jsonschema==4.26.0",
+    # Shipyard's own dependencies, so its unit tests can run without a container
+    "werkzeug==3.1.9",
+]
+
+[project.scripts]
+supplychain = "supplychain.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "app"]
+addopts = "-ra --strict-markers"
+markers = [
+    "pipeline: checks the real images and scanner output in REPORTS_DIR (written by scripts/scan_images.py); skipped when it is not set",
+]
+
+[tool.coverage.run]
+source = ["supplychain", "shipyard"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+line-length = 120
+src = ["src", "app", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+files = ["src"]
+strict = true
