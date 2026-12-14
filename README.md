@@ -53,6 +53,13 @@ does not read that qualifier. Trivy scanning its own SBOM gives exactly the imag
 So the pipeline gives each SBOM to a scanner that reads it correctly: Grype scans Syft's SBOM, and Trivy scans the
 image. TC-607 pins the gap down, so a scanner update that changes it is noticed.
 
+### A second finding: Dependabot "fixed" the test image
+
+The vulnerable image's pins were renamed to `app/vulnerable/pins.txt` on the assumption that Dependabot only reads
+requirement-style file names. Its first run opened two pull requests upgrading exactly those pins, which would have
+turned the negative test into a second release image. The file is now excluded with `exclude-paths` in
+`.github/dependabot.yml`.
+
 ## Verify the published image yourself
 
 The image is public. With the GitHub CLI:

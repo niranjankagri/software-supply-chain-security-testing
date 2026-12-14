@@ -1,7 +1,7 @@
 # DELIBERATELY VULNERABLE: the same service with old releases that have known HIGH advisories. It exists only so
 # the pipeline can prove its vulnerability gate fails on it (tests/pipeline). Never deploy this image.
-# Named pins.txt, not requirements.txt, so neither Dependabot nor GitHub's dependency graph reads it as a manifest:
-# an automatic "fix" would turn the test image into a second release image.
+# Excluded from Dependabot (exclude-paths in .github/dependabot.yml): an automatic "fix" would turn the test image
+# into a second release image. Its first run did open two such pull requests, before the exclusion existed.
 
 # CVE-2024-1135 and CVE-2024-6827 (HTTP request smuggling), fixed in 22.0.0 and 23.0.0
 gunicorn==21.2.0 \

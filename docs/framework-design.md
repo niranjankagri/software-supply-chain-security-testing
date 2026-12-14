@@ -20,7 +20,7 @@ app/ ──► docker build ──► image ──┬─► Syft ──► SBOM 
 | Service | `app/shipyard/app.py` | Three GET routes on Werkzeug, served by Gunicorn. `/api/version` reports the commit the image was built from |
 | Image | `app/Dockerfile` | Base image pinned by digest; `pip install --require-hashes --no-deps`; pip removed from both interpreters; runs as uid 10001 |
 | Release pins | `app/requirements.txt` | gunicorn 27.0.1, werkzeug 3.1.9, markupsafe 3.0.4, each with its SHA-256 hashes |
-| Vulnerable pins | `app/vulnerable/pins.txt` | gunicorn 21.2.0 (CVE-2024-1135, CVE-2024-6827) and werkzeug 3.0.2 (CVE-2024-34069): test data, named so Dependabot does not read it |
+| Vulnerable pins | `app/vulnerable/pins.txt` | gunicorn 21.2.0 (CVE-2024-1135, CVE-2024-6827) and werkzeug 3.0.2 (CVE-2024-34069): test data, excluded from Dependabot |
 | Scanners | `scanners/Dockerfile` | Trivy, Syft and Grype pinned by tag and digest, in a file Dependabot updates |
 | Policy | `policies/release.toml` | What blocks a release, and the waivers (with end dates) |
 | CI | `.github/workflows/ci.yml` | Every push and PR, and weekly: lint, types, unit tests, then both images through the real scanners and the gate |
@@ -85,9 +85,10 @@ stop the build (TC-610). pip is removed from the runtime image: from the virtual
 image's own interpreter. A mutation check showed that testing `python -m pip` alone only reached the virtual
 environment (TC-609).
 
-**The vulnerable image is test data.** Its pins live in `app/vulnerable/pins.txt`, a name that neither Dependabot
-nor the dependency graph treats as a manifest. An automatic "fix" would quietly turn the negative test into a
-second release image.
+**The vulnerable image is test data.** Its pins live in `app/vulnerable/pins.txt`, excluded from Dependabot with
+`exclude-paths`. An automatic "fix" would quietly turn the negative test into a second release image. Renaming the
+file was not enough: Dependabot reads any `.txt` file under `/app`, and its first run opened two pull requests that
+upgraded the vulnerable pins.
 
 ## What this builds on
 

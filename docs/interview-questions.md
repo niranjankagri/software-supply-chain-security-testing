@@ -178,12 +178,14 @@ counts of the rest. A list of 250 findings gets ignored; three blocking lines wi
 
 **In the project:** `report.gate_markdown` writes to `GITHUB_STEP_SUMMARY`.
 
-### Q21. Why is the deliberately vulnerable image's dependency file not called requirements.txt?
+### Q21. How do you stop automation from "fixing" a deliberately vulnerable test image?
 
-So no automation "fixes" it. Dependabot or a security update would upgrade the old pins, the vulnerable image would
-become a second release image, and the negative test would pass for the wrong reason without anyone noticing.
+Exclude its dependency file explicitly. Dependabot would upgrade the old pins, the vulnerable image would become a
+second release image, and the negative test would fail or, worse, be "fixed" back without anyone asking why.
+Giving the file an unusual name is not enough: Dependabot reads any `.txt` file under a configured directory.
 
-**In the project:** `app/vulnerable/pins.txt`.
+**In the project:** the first Dependabot run opened two pull requests upgrading `app/vulnerable/pins.txt`; it is
+now excluded with `exclude-paths` in `.github/dependabot.yml`.
 
 ### Q22. What is a mutation check, and how did it help here?
 

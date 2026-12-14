@@ -2,10 +2,15 @@
 # grouped into one pull request per ecosystem; a major version comes as its own pull request. CI scans every update.
 version: 2
 updates:
-  # The checks' dev tools (pyproject.toml) and Shipyard's hashed pins (app/requirements.txt). The vulnerable
-  # image's pins (app/vulnerable/pins.txt) are test data and deliberately not a manifest Dependabot reads.
+  # The checks' dev tools (pyproject.toml) and Shipyard's hashed pins (app/requirements.txt).
   - package-ecosystem: pip
     directories: ["/", "/app"]
+    # The vulnerable image's pins are test data: an update would turn it into a second release image. Dependabot
+    # reads any .txt file under /app (its first run opened two PRs to "fix" them), so they are excluded here.
+    # Patterns are relative to each directory above.
+    exclude-paths:
+      - "vulnerable/**"
+      - "app/vulnerable/**"
     schedule:
       interval: monthly
     groups:
