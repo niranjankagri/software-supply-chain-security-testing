@@ -1,3 +1,6 @@
+# TEST FIXTURE, never merged: the release workflow with its main-only guard removed, as anyone with write access
+# could do on a branch. Everything about the image is valid except the branch; a cluster must refuse it.
+#
 # Publishes Shipyard from main, and proves where it came from.
 #
 #   release: build -> SBOMs and scans -> SBOM check and vulnerability gate -> push to GHCR -> attest -> tag main
@@ -11,7 +14,7 @@ name: Release
 
 on:
   push:
-    branches: [main]
+    branches: [admission-fixture/release-from-branch]
   workflow_dispatch:
 
 # One release at a time, and never cancelled halfway (a pushed image without its attestation would be left behind)
@@ -30,7 +33,6 @@ jobs:
     name: Build, gate, publish and attest
     # A manual run can start from any branch; only main may publish. (This stops a mistake, not an attacker, who
     # could edit this line on a branch. Consumers therefore check the source ref in the certificate.)
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -93,10 +95,10 @@ jobs:
           sbom-path: reports/release/sbom.cdx.json
           push-to-registry: true
 
-      - name: Move the main tag (the image is attested now)
+      - name: Tag the fixture (the main tag is not touched)
         run: |
-          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
-          docker push --quiet "$IMAGE:main"
+          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:fixture-other-branch"
+          docker push --quiet "$IMAGE:fixture-other-branch"
 
       - name: Release evidence archive (SBOMs, scans, policy)
         run: tar --sort=name -czf release-evidence.tar.gz reports/release policies/release.toml
@@ -110,28 +112,3 @@ jobs:
         with:
           name: release-evidence
           path: release-evidence.tar.gz
-
-  verify:
-    name: Verify the release as a consumer
-    needs: release
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: read
-      attestations: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
-      - run: pip install -e .
-      - uses: actions/download-artifact@v8
-        with:
-          name: release-evidence
-      - name: Verify, and check that tampered or foreign artifacts are refused
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          python scripts/verify_release.py --image "$IMAGE" --digest "${{ needs.release.outputs.digest }}" \
-            --commit "$GITHUB_SHA" --evidence release-evidence.tar.gz --repo "$GITHUB_REPOSITORY"
