@@ -70,9 +70,9 @@ on them would block every release for things nobody can change. They stay visibl
 **Waivers expire.** A waiver names one advisory in one package, gives a reason and an end date. After that date,
 the waiver itself blocks the release. A waiver nothing needs any more is listed for removal.
 
-**Nothing unverified gets published.** The release job runs the SBOM check and the gate before `docker push`. An
-image in the registry has always passed them. The release concurrency group never cancels a run halfway, so no
-image is left pushed without its attestations.
+**Nothing unverified gets published.** The release job runs the SBOM check and the gate before `docker push`, so a
+released image has always passed them. It runs on main only. The `main` tag moves last, after the attestations:
+whoever pulls it always finds them. The release concurrency group never cancels a run halfway.
 
 **Verify as a consumer, not as the builder.** The verify job has read-only permissions. It checks the signer
 workflow, the source ref, the runner type and the commit, not only the repository. `gh attestation verify --repo`

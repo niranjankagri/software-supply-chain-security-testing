@@ -1,0 +1,55 @@
+# Publishes two images a cluster must refuse, for the admission-control tests. Run by hand, only when they are needed
+# again: the tests pin the images by digest, so a new run changes nothing until the new digests are recorded.
+#
+#   fixture-unsigned        pushed to this repository's package, never attested
+#   fixture-other-workflow  a valid build provenance, from this repository and from main, but signed by THIS workflow
+#
+# Both hold the release image's content plus a label, so only the missing or wrong signature tells them apart.
+name: Admission fixtures
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  publish:
+    name: Publish the images a cluster must refuse
+    # From another branch the second image would differ from a release in two ways, not one
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write # push the images and the attestation to GHCR
+      id-token: write # the OIDC token Sigstore turns into a short-lived signing certificate
+      attestations: write # store the attestation with the repository
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and push
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          for fixture in unsigned other-workflow; do
+            tag="$IMAGE:fixture-$fixture"
+            # The label gives each fixture a digest of its own: an attestation belongs to a digest, not to a tag
+            docker build --quiet --file app/Dockerfile --label "shipyard.admission-fixture=$fixture" --tag "$tag" .
+            docker push --quiet "$tag"
+            digest=$(docker buildx imagetools inspect "$tag" --format '{{json .Manifest}}' | jq -r .digest)
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $tag"; exit 1; }
+            echo "$fixture=$digest" >> "$GITHUB_OUTPUT"
+            echo "- \`$tag@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Attest the second image (signed by this workflow, not by release.yml)
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.other-workflow }}
+          push-to-registry: true

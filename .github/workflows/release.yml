@@ -1,11 +1,12 @@
 # Publishes Shipyard from main, and proves where it came from.
 #
-#   release: build -> SBOMs and scans -> SBOM check and vulnerability gate -> push to GHCR -> attest
+#   release: build -> SBOMs and scans -> SBOM check and vulnerability gate -> push to GHCR -> attest -> tag main
 #            (SLSA build provenance and the CycloneDX SBOM for the image, provenance for the evidence archive)
 #   verify:  a separate job with read-only permissions checks the published release the way a consumer would,
 #            and checks that tampered or foreign artifacts are refused (scripts/verify_release.py, TC-611..620)
 #
-# Nothing is pushed unless the gate passes, so an image in the registry has always passed it.
+# No release is pushed unless the gate passes, so a released image has always passed it. The `main` tag moves
+# last, after the attestations, so whoever pulls it (or admits it to a cluster) always finds them.
 name: Release
 
 on:
@@ -27,6 +28,9 @@ env:
 jobs:
   release:
     name: Build, gate, publish and attest
+    # A manual run can start from any branch; only main may publish. (This stops a mistake, not an attacker, who
+    # could edit this line on a branch. Consumers therefore check the source ref in the certificate.)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -68,8 +72,6 @@ jobs:
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker push --quiet "$IMAGE:sha-$GITHUB_SHA"
-          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
-          docker push --quiet "$IMAGE:main"
           # The digest the registry serves: what a consumer pulls by, and what the attestations name
           digest=$(docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" --format '{{json .Manifest}}' | jq -r .digest)
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for the pushed image"; exit 1; }
@@ -90,6 +92,11 @@ jobs:
           subject-digest: ${{ steps.push.outputs.digest }}
           sbom-path: reports/release/sbom.cdx.json
           push-to-registry: true
+
+      - name: Move the main tag (the image is attested now)
+        run: |
+          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
+          docker push --quiet "$IMAGE:main"
 
       - name: Release evidence archive (SBOMs, scans, policy)
         run: tar --sort=name -czf release-evidence.tar.gz reports/release policies/release.toml
