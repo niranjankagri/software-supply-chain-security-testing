@@ -9,3 +9,5 @@ coverage.xml
 # Scanner output, SBOMs and caches written by scripts/scan_images.py
 reports/
 .cache/
+# The admission test cluster: kubeconfig and the downloaded Kyverno manifest
+.kube/

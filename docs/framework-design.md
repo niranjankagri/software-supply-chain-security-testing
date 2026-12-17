@@ -24,6 +24,8 @@ app/ ──► docker build ──► image ──┬─► Syft ──► SBOM 
 | Scanners | `scanners/Dockerfile` | Trivy, Syft and Grype pinned by tag and digest, in a file Dependabot updates |
 | Policy | `policies/release.toml` | What blocks a release, and the waivers (with end dates) |
 | CI | `.github/workflows/ci.yml` | Every push and PR, and weekly: lint, types, unit tests, then both images through the real scanners and the gate |
+| Admission policy | `policies/admission/require-release-provenance.yaml` | What a protected namespace runs: only images `release.yml` built on main, with signed provenance and SBOM |
+| Test cluster | `scripts/admission_cluster.py` | kind, Kyverno (manifest checked by hash) and the policy; ready only when the policy really refuses an image |
 | Release | `.github/workflows/release.yml` | main only: build, gate, push, attest; then a separate read-only job verifies the release |
 
 ## The checks
@@ -33,6 +35,7 @@ app/ ──► docker build ──► image ──┬─► Syft ──► SBOM 
 | Unit: adapters, SBOM model, policy, provenance, CLI | `tests/unit/` on `tests/fixtures/` (trimmed real output) | every push and PR |
 | Pipeline: real images and scanner output | `tests/pipeline/`, `scripts/scan_images.py` | every push and PR, weekly |
 | Gate on both images | `supplychain gate` in `ci.yml` (the vulnerable image must be blocked) | every push and PR, weekly |
+| Admission control in a real cluster | `tests/cluster/`, `admission.yml` | every push and PR, weekly (not a required check yet) |
 | Release verification, positive and negative | `scripts/verify_release.py` in `release.yml` | every release from main |
 
 ## Design patterns
@@ -79,6 +82,32 @@ workflow, the source ref, the runner type and the commit, not only the repositor
 alone accepts an attestation from any workflow of the repository, on any branch. The provenance policy also checks
 that the predicate and the signing certificate name the same commit. The certificate comes from Sigstore and
 GitHub's OIDC token, so the build cannot write it itself.
+
+**The cluster checks again, with the same rules.** `verify_release.py` proves that a release can be verified; nothing
+forces anyone to do it. The admission policy makes the cluster do it for every pod in a protected namespace. A unit
+test compares the two, so the cluster cannot end up trusting another signer than the release check (TC-409).
+
+**The policy matches every image, not only ours.** Kyverno skips an image that matches no reference. With our own
+package as the pattern, any image from anywhere else would run. The rules cover init containers and `kubectl debug`
+containers too, which `images.containers` leaves out.
+
+**The images that must be refused are real.** Changing the policy's expectation until it refuses the release would
+be easier, but would not test the policy that is deployed. So each image is published, and differs from a release in
+one thing:
+
+| Image | Published by | Only difference |
+|---|---|---|
+| Unsigned | `admission-fixtures.yml` | no attestation |
+| Wrong workflow | `admission-fixtures.yml` on main | the workflow in the certificate |
+| Wrong branch | `release.yml` on the branch `admission-fixture/release-from-branch`, its main-only guard removed | the branch in the certificate |
+| Wrong repository | Kyverno's public test image | another project's valid provenance |
+
+The branch shows why the guard in `release.yml` is not a security control: anyone who can push a branch can remove it.
+The certificate still names the branch, and the cluster reads the certificate.
+
+**A refusal counts only with its reason.** A policy that fails closed also refuses on a timeout or a typo. The tests
+read the signer Kyverno found from its message, and the setup waits until the policy has refused an image. Without
+that, "the release is admitted" would also pass in a cluster with no policy at all.
 
 **Hash pins and no pip.** `--require-hashes` makes a re-uploaded package with the same version but different bytes
 stop the build (TC-610). pip is removed from the runtime image: from the virtual environment, and from the base

@@ -1,6 +1,7 @@
 # Software supply-chain security testing
 
 [![CI](https://github.com/niranjankagri/software-supply-chain-security-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/niranjankagri/software-supply-chain-security-testing/actions/workflows/ci.yml)
+[![Admission control](https://github.com/niranjankagri/software-supply-chain-security-testing/actions/workflows/admission.yml/badge.svg)](https://github.com/niranjankagri/software-supply-chain-security-testing/actions/workflows/admission.yml)
 [![Release](https://github.com/niranjankagri/software-supply-chain-security-testing/actions/workflows/release.yml/badge.svg)](https://github.com/niranjankagri/software-supply-chain-security-testing/actions/workflows/release.yml)
 
 Tests a container release pipeline with the questions an auditor or an attacker would ask. Does it know what is
@@ -10,7 +11,8 @@ built?
 The service being released is Shipyard, a small WSGI app on Werkzeug and Gunicorn. It is built twice: with fixed,
 hash-pinned dependencies (the release), and with old pins that carry known HIGH advisories (the vulnerable image).
 The pipeline must block the second image and publish the first. The published image must then verify as a consumer
-would check it, and tampered or foreign artifacts must be refused.
+would check it, and tampered or foreign artifacts must be refused. A Kubernetes cluster applies the same rules: it
+runs the published image and refuses everything else.
 
 | Question | How it is tested | Cases |
 |---|---|---|
@@ -19,6 +21,7 @@ would check it, and tampered or foreign artifacts must be refused.
 | Can the scanners be trusted? | Each scanner must find the planted advisories on its own. Scanning an SBOM must find what scanning the image finds | TC-603, TC-606, TC-607 |
 | Is the image hardened? | Non-root, no pip in either interpreter, and a package whose bytes do not match its hash stops the build | TC-608 to TC-610 |
 | Where was it built? | The release workflow attests SLSA build provenance and the SBOM with GitHub artifact attestations (Sigstore). A separate read-only job verifies them. A tampered archive, another workflow, another repository, an image never built here and another commit must all be refused | TC-401 to TC-408, TC-611 to TC-620 |
+| Does the cluster refuse what was not built here? | A Kyverno `ImageValidatingPolicy` in a kind cluster verifies the signed provenance and SBOM of every container before a pod is created. Real images without a signature, or signed by another repository, workflow or branch, must be refused | TC-409, TC-410, TC-701 to TC-713 |
 
 Every case is listed in [docs/manual-test-cases.md](docs/manual-test-cases.md), with the steps to repeat it by hand.
 
@@ -77,6 +80,35 @@ gh attestation verify oci://ghcr.io/niranjankagri/software-supply-chain-security
 The first command checks where and how the image was built; the second returns the attested SBOM. `--repo` alone is
 not enough: it accepts an attestation from any workflow of the repository, on any branch.
 
+## Admission control: the cluster verifies too
+
+[`policies/admission/require-release-provenance.yaml`](policies/admission/require-release-provenance.yaml) protects
+every namespace with the label `supply-chain.shipyard/enforce: "true"`. What the tests deploy, and what the cluster
+answers:
+
+| Deployed | Answer |
+|---|---|
+| The release, by tag | **Runs**; the tag is replaced by the verified digest |
+| An unsigned image, even from this repository's own package | Refused: no matching attestations |
+| An image attested by another repository | Refused: signed by `kyverno/test-images/.../cosign.yml@refs/heads/main` |
+| An image attested by another workflow of this repository | Refused: signed by `admission-fixtures.yml@refs/heads/main` |
+| An image `release.yml` built on another branch | Refused: signed by `release.yml@refs/heads/admission-fixture/...` |
+| The release with one unsigned sidecar, init container or `kubectl debug` container | Refused |
+| A Deployment or CronJob with an unsigned image | Refused when it is created, not when its pods start |
+| The release while Kyverno is down | Refused: the policy fails closed |
+
+```
+python scripts/admission_cluster.py up                       # kind + Kyverno + the policy, about 2 minutes
+ADMISSION_KUBECONFIG=.kube/admission pytest -m cluster -v    # 17 tests, about 4 minutes
+python scripts/admission_cluster.py down
+```
+
+### A third finding: a clean shutdown opens the cluster
+
+`failurePolicy: Fail` refuses every pod when Kyverno crashes or cannot be scheduled. Scaled to zero or uninstalled,
+Kyverno deletes its webhooks on the way out, and then the cluster admits everything. So whoever may scale that one
+deployment can switch the policy off. TC-713 pins this down, so a Kyverno release that changes it is noticed.
+
 ## Run it
 
 ```
@@ -112,10 +144,12 @@ More in [docs/framework-design.md](docs/framework-design.md): the pipeline, the 
 app/                    Shipyard: Dockerfile, hash-pinned requirements.txt, vulnerable/pins.txt (test data)
 src/supplychain/        model, scanner adapters, SBOM checks, policy, provenance checks, report, CLI
 policies/release.toml   what blocks a release
+policies/admission/     what a protected namespace may run (Kyverno)
 scanners/Dockerfile     Trivy, Syft and Grype pinned by digest (Dependabot keeps them current)
-scripts/                scan_images.py, verify_release.py, refresh_fixtures.py
-tests/                  unit/ (fixtures), pipeline/ (real images), schemas/ (official SBOM schemas)
-.github/workflows/      ci.yml (every push, PR and weekly), release.yml (main: gate, push, attest, verify)
+scripts/                scan_images.py, verify_release.py, admission_cluster.py, refresh_fixtures.py
+tests/                  unit/ (fixtures), pipeline/ (real images), cluster/ (admission), schemas/ (official SBOM schemas)
+.github/workflows/      ci.yml and admission.yml (every push, PR and weekly), release.yml (main: gate, push, attest,
+                        verify), admission-fixtures.yml (by hand: images a cluster must refuse)
 ```
 
 ## Mutation checks
@@ -129,13 +163,21 @@ Each protection was broken on purpose to confirm that a test notices:
 | Runner-type check removed from the provenance policy | TC-405 |
 | `USER 10001` removed from the Dockerfile | TC-608 |
 | pip left in the base image's interpreter | TC-609 (after a fix: at first it checked only the venv's interpreter and passed) |
+| Any workflow or branch of this repository accepted by the cluster | TC-704, TC-705 |
+| Admission policy limited to our own package | TC-702, TC-703 |
+| `pods/ephemeralcontainers` removed from the admission policy | TC-707 |
+| Init containers removed from the signature rule | TC-706 (after a fix: at first Kyverno's `required: true` refused the pod, and the test did not look at the reason) |
+| `failurePolicy` changed to Ignore | TC-712 |
+| Digest no longer written into the pod | TC-701, TC-709 |
 
 ## Limits
 
 - **SLSA Build L2, not L3.** The provenance is signed by a hosted build platform. L3 needs the build to run in a
   reusable workflow that the calling repository cannot change.
-- **Verification happens in CI only.** Nothing stops a cluster from running an unverified image; an admission
-  controller (Kyverno, Sigstore policy-controller) would use the same rules as `verify_release.py`.
+- **The cluster is only as strict as its administrators.** Scaling Kyverno to zero or removing the namespace label
+  switches the policy off (TC-713). Both need to be restricted with RBAC, which this test cluster does not set up.
+- **No test for an image from a self-hosted runner.** The rule exists, and TC-711 shows that it is evaluated, but no
+  such image is published.
 - **No VEX.** Base-image findings that do not apply are reported, not documented as not affecting.
 - **Not reproducible.** Two builds of the same commit are not compared byte for byte.
 - **Scanner results change daily.** A new advisory can turn the weekly CI run red without a code change; that is
