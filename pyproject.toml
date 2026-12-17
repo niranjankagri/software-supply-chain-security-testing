@@ -16,6 +16,8 @@ dev = [
     "mypy==2.4.1",
     # The SBOM fixtures are validated against the official CycloneDX and SPDX JSON schemas
     "jsonschema==4.26.0",
+    # The tests read the admission policy (policies/admission) and change single rules of it
+    "pyyaml==6.0.3",
     # Shipyard's own dependencies, so its unit tests can run without a container
     "werkzeug==3.1.9",
 ]
@@ -36,6 +38,7 @@ pythonpath = ["src", "app"]
 addopts = "-ra --strict-markers"
 markers = [
     "pipeline: checks the real images and scanner output in REPORTS_DIR (written by scripts/scan_images.py); skipped when it is not set",
+    "cluster: deploys to the cluster scripts/admission_cluster.py created; skipped when ADMISSION_KUBECONFIG is not set",
 ]
 
 [tool.coverage.run]

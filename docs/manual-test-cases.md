@@ -72,6 +72,8 @@ On real `gh attestation verify` output for a GitHub CLI release; each negative c
 | TC-406 | Another commit refused | Expect a different commit | "built from commit ..., expected ..." |
 | TC-407 | Predicate and certificate agree | Change the commit in the predicate only | The disagreement is reported |
 | TC-408 | SBOM attestation is not provenance | Check an SBOM attestation as provenance | Wrong predicate type; the SBOM is found as an SBOM |
+| TC-409 | Cluster and release verification agree | Compare the admission policy's identity and attestation types with `verify_release.py` and `TrustedBuilder` | The same signer (exact, no pattern), runner type and predicate types |
+| TC-410 | The admission policy fails closed | Read the policy | Deny; `failurePolicy: Fail`; every image; pods and ephemeral containers; all three kinds of containers in every rule |
 
 ## Command line (TC-5xx)
 
@@ -123,3 +125,26 @@ cases pass only when verification is refused.
 | TC-618 | Wrong repository | Verify the image against cli/cli | Refused |
 | TC-619 | Never built here | Verify the official Python base image against this repository | Refused |
 | TC-620 | Wrong commit | Provenance policy expecting commit 000... | Refused |
+
+## Admission control in a cluster (TC-701 to TC-713)
+
+Run by `admission.yml` on every push, every PR and weekly (`tests/cluster/`). By hand, with Docker, kind and kubectl:
+`python scripts/admission_cluster.py up`, then `export KUBECONFIG=.kube/admission`. The namespace `shipyard` is
+protected, `playground` is not. The images are listed in `tests/cluster/images.py`. "Refused" always means: by this
+policy, for the expected reason; a timeout does not count.
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| TC-701 | The attested release runs | `kubectl -n shipyard run release --image=IMAGE:main`; read the pod's image | Running; the tag was replaced by the verified digest, and that digest is what runs |
+| TC-702 | Unsigned image | Run the unsigned image from this repository's own package, then the official Python base image | Both refused: "no matching attestations" |
+| TC-703 | Wrong repository | Run Kyverno's attested test image | Refused; the message names `kyverno/test-images` as the signer |
+| TC-704 | Wrong workflow | Run the image attested by `admission-fixtures.yml` on main | Refused; the message names that workflow |
+| TC-705 | Wrong source branch | Run the image `release.yml` built on another branch | Refused; the message names that branch |
+| TC-706 | One bad container in a pod | The release with an unsigned sidecar, then with an unsigned init container | Both refused |
+| TC-707 | kubectl debug | `kubectl -n shipyard debug release --image=UNSIGNED` | Refused; the pod has no ephemeral container |
+| TC-708 | Image swap | `kubectl -n shipyard set image pod/release app=UNSIGNED` | Refused; the pod keeps its image |
+| TC-709 | Workloads | Create a Deployment and a CronJob with the unsigned image, then with the release | Refused at creation, not only their pods; the release is admitted |
+| TC-710 | Control group | Run the unsigned image in `playground` | Admitted: it is the policy that refuses, nothing else |
+| TC-711 | Runner and SBOM rules | Apply a copy of the policy that expects a self-hosted runner, then one that expects an SPDX document | Each refuses the release, with that rule's message |
+| TC-712 | Kyverno outage | Make Kyverno unschedulable; run the release | Refused: "failed calling webhook" |
+| TC-713 | Kyverno scaled to zero (known gap) | `kubectl -n kyverno scale deploy kyverno-admission-controller --replicas=0`; run the unsigned image | **Admitted**: Kyverno removes its webhooks when it is shut down |

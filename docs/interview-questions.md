@@ -5,7 +5,8 @@ artifact, whether it carries known vulnerabilities, and whether anyone can prove
 shows the idea, the answer ends with an **In the project** pointer. Links go to
 [github.com/niranjankagri/software-supply-chain-security-testing](https://github.com/niranjankagri/software-supply-chain-security-testing).
 
-Versions: Python 3.13, Trivy 0.77, Syft 1.57, Grype 0.122, CycloneDX 1.7, SPDX 2.3, actions/attest v4, GitHub CLI 2.107.
+Versions: Python 3.13, Trivy 0.77, Syft 1.57, Grype 0.122, CycloneDX 1.7, SPDX 2.3, actions/attest v4, GitHub CLI 2.107,
+Kyverno 1.20.
 
 ## Contents
 
@@ -290,9 +291,12 @@ reports and the policy) has its own provenance, so an auditor can check that the
 
 With an admission controller that verifies before a pod starts: Kyverno or the Sigstore policy-controller in
 Kubernetes, with the same rules (signer workflow, ref, repository). Verification only in CI protects nothing if
-the cluster runs unverified images.
+the cluster runs unverified images. Three things are easy to miss. An image the policy does not match is skipped, not
+refused. Init containers and `kubectl debug` containers need to be covered explicitly. And the policy must fail
+closed when the verifier is down.
 
-**In the project:** not included; the verify script holds the rules an admission policy would use.
+**In the project:** a Kyverno `ImageValidatingPolicy` (`policies/admission/`), tested in a kind cluster: the release
+runs, and unsigned images or images from another repository, workflow or branch are refused (TC-701 to TC-713).
 
 ## 4. Hardening the build
 
@@ -355,7 +359,7 @@ own.
 ### Q42. What would you add next to this pipeline?
 
 SLSA Build L3 with a reusable release workflow; VEX documents for base-image findings that do not apply; EPSS and
-CISA KEV in the gate report; admission control in a cluster that verifies provenance before running an image; and
-reproducible builds, so two builds of the same commit can be compared byte for byte.
+CISA KEV in the gate report; and reproducible builds, so two builds of the same commit can be compared byte for
+byte.
 
 **In the project:** listed under "Limits" in the README.

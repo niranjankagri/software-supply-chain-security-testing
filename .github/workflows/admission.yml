@@ -1,0 +1,78 @@
+# Deploys the published release, and images that must be refused, to a throwaway Kubernetes cluster whose admission
+# control (Kyverno, policies/admission) runs only what release.yml built on main.
+#
+# Not a required check yet: it depends on GHCR, Sigstore and Kyverno's registry all answering. A workflow of its own,
+# so its run history shows how stable it is before it may block a merge.
+name: Admission control
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly: the release image, Sigstore's keys and the registries change without a push here
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: admission-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  KIND_VERSION: v0.33.0 # update together with NODE_IMAGE in scripts/admission_cluster.py
+  KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+
+jobs:
+  cluster:
+    name: Cluster admits only the attested release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+
+      - name: Install kind
+        run: |
+          curl -fsSL --retry 3 -o kind "https://kind.sigs.k8s.io/dl/$KIND_VERSION/kind-linux-amd64"
+          echo "$KIND_SHA256  kind" | sha256sum --check
+          sudo install kind /usr/local/bin/kind
+
+      - name: Create the cluster (kind, Kyverno, the policy)
+        run: python scripts/admission_cluster.py up
+
+      - name: Deploy the release and the images that must be refused
+        env:
+          ADMISSION_KUBECONFIG: .kube/admission
+        run: |
+          set -o pipefail
+          pytest -m cluster -v --junitxml=admission.xml | tee admission.txt
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Admission control"
+            echo '```'
+            grep -E "PASSED|FAILED|ERROR|passed|failed" admission.txt | sed 's/^tests.cluster.test_admission.py:://' || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Kyverno's side of a failure
+        if: failure()
+        run: |
+          export KUBECONFIG=.kube/admission
+          kubectl get imagevalidatingpolicies,pods --all-namespaces || true
+          kubectl -n kyverno logs deployment/kyverno-admission-controller --tail=200 || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: admission-results
+          path: admission.xml
+          if-no-files-found: ignore
