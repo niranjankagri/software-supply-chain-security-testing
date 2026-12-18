@@ -1,0 +1,75 @@
+# Builds the release image twice from the same commit, on two different runners, and compares the results byte for
+# byte (tests/rebuild/). Identical digests mean anyone can rebuild a release from its commit and check that the
+# published image holds nothing else.
+#
+# Both builds use the same pinned BuildKit, SOURCE_DATE_EPOCH = the commit's time, no cache, and rewrite every file
+# timestamp in the layers to that time. What still differs is listed file by file in the job summary.
+name: Reproducible build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly: the base image digest and the packages are pinned, so a rebuild next week must still match itself
+  schedule:
+    - cron: "17 6 * * 2"
+  workflow_dispatch:
+
+concurrency:
+  group: reproducible-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Update the tag and its digest together (Docker Hub lists the digest under the tag)
+  BUILDKIT_IMAGE: moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+
+jobs:
+  build:
+    name: Build ${{ matrix.build }}
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        build: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the release image as an OCI layout
+        run: |
+          docker buildx create --name repro --driver docker-container --driver-opt "image=$BUILDKIT_IMAGE" --use
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          docker buildx build --no-cache --platform linux/amd64 --provenance=false --sbom=false \
+            --file app/Dockerfile --build-arg SHIPYARD_COMMIT="$GITHUB_SHA" \
+            --build-arg SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" \
+            --output "type=oci,dest=build-${{ matrix.build }},tar=false,rewrite-timestamp=true" .
+          jq -r '.manifests[0].digest' "build-${{ matrix.build }}/index.json"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-${{ matrix.build }}
+          path: build-${{ matrix.build }}/
+          retention-days: 7
+
+  compare:
+    name: Two builds of one commit are identical
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: build-*
+
+      - name: Compare file by file (job summary)
+        run: supplychain rebuild build-1 build-2 || true
+
+      - name: Reproducible build test
+        env:
+          REBUILD_DIRS: build-1 build-2
+        run: pytest -m rebuild -v

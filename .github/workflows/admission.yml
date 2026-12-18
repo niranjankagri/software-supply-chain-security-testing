@@ -1,8 +1,8 @@
 # Deploys the published release, and images that must be refused, to a throwaway Kubernetes cluster whose admission
 # control (Kyverno, policies/admission) runs only what release.yml built on main.
 #
-# Not a required check yet: it depends on GHCR, Sigstore and Kyverno's registry all answering. A workflow of its own,
-# so its run history shows how stable it is before it may block a merge.
+# A required check on main since 18 Dec 2026 (ruleset "Protect main"). It depends on GHCR, Sigstore and Kyverno's
+# registry all answering: when one of them is down, re-run the job rather than weakening the ruleset.
 name: Admission control
 
 on:

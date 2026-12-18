@@ -1,4 +1,4 @@
-"""Command line for the release pipeline: ``supplychain gate | sbom | provenance``.
+"""Command line for the release pipeline: ``supplychain gate | sbom | provenance | rebuild``.
 
 Every command prints its findings, appends Markdown to the GitHub job summary when run in Actions, and exits 1 when
 the release must stop, so a workflow step fails exactly when a check fails.
@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-from supplychain import provenance, sbom
+from supplychain import provenance, reproducible, sbom
 from supplychain.policy import Policy
 from supplychain.report import gate_markdown
 from supplychain.scanners import load_report, merge
@@ -45,8 +45,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     verify.add_argument("--commit", default=None, help="the commit the artifact must be built from")
     verify.add_argument("--requirements", type=Path, default=None, help="also check an attested SBOM against these")
 
+    rebuild = commands.add_parser("rebuild", help="compare two builds of the same commit, file by file")
+    rebuild.add_argument("first", type=Path, help="OCI layout of build 1 (buildx --output type=oci,tar=false)")
+    rebuild.add_argument("second", type=Path, help="OCI layout of build 2")
+
     args = parser.parse_args(argv)
-    handler = {"gate": _gate, "sbom": _sbom, "provenance": _provenance}[args.command]
+    handler = {"gate": _gate, "sbom": _sbom, "provenance": _provenance, "rebuild": _rebuild}[args.command]
     return handler(args)
 
 
@@ -108,6 +112,12 @@ def _provenance(args: argparse.Namespace) -> int:
     lines += [f"- {p}" for p in problems]
     _emit("\n".join(lines) + "\n")
     return PASSED if not problems else BLOCKED
+
+
+def _rebuild(args: argparse.Namespace) -> int:
+    comparison = reproducible.compare(reproducible.read_image(args.first), reproducible.read_image(args.second))
+    _emit(comparison.markdown())
+    return PASSED if comparison.identical else BLOCKED
 
 
 def _emit(markdown: str) -> None:
