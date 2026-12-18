@@ -223,10 +223,6 @@ Each protection was broken on purpose to confirm that a test notices:
 - **The cluster is only as strict as its platform admins.** They may still switch the policy off (TC-716), and a
   cluster-admin can delete the guard itself: the API server does not run admission policies on admission policies.
   Kyverno's webhook configurations are not guarded for the same reason. Keep cluster-admin to that one group.
-- **The self-hosted runner test waits for one run.** TC-717 and its fixture workflow are ready; the image needs one
-  build on a real self-hosted runner (a throwaway container, `scripts/self_hosted_runner.py`), which needs a
-  registration token from the repository owner. Until its digest is pinned, TC-711 only shows that the rule is
-  evaluated.
 - **VEX covers packages, not single CVEs.** The statements say that whole packages cannot reach the service (no
   code, or programs nothing starts), which the pipeline checks. Findings in libraries the service may load (OpenSSL,
   glibc, zlib, ...) would need an analysis per CVE and are still reported, not explained.
