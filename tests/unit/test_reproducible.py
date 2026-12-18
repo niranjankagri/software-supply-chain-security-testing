@@ -139,4 +139,5 @@ def test_tc_808_the_published_release_is_the_reproducible_build():
         assert f"scripts/publish_release.sh {command}" in reproducible
     script = (Path(__file__).parents[2] / "scripts" / "publish_release.sh").read_text(encoding="utf-8")
     copies = [line for line in script.splitlines() if line.strip().startswith("skopeo copy")]
-    assert len(copies) == 2 and all("--preserve-digests" in line for line in copies)
+    to_registry = [line for line in copies if "docker://" in line or line.rstrip().endswith("\\")]
+    assert len(to_registry) == 2 and all("--preserve-digests" in line for line in to_registry)

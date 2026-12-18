@@ -24,10 +24,14 @@ command=${1:?usage: publish_release.sh load|push|tag ...}
 case "$command" in
   load)
     layout=${2:?layout}; tag=${3:?tag}
-    # docker load reads OCI layouts (Docker 25+); skopeo's docker-daemon transport speaks an API Docker 28 refuses
-    loaded=$(tar -C "$layout" -c . | docker load | sed -n 's/^Loaded image\( ID\)\{0,1\}: //p' | tail -n 1)
-    [[ -n "$loaded" ]] || { echo "docker load named no image" >&2; exit 1; }
-    docker tag "$loaded" "$tag"
+    # Docker's classic image store loads only its own archive format, and skopeo's docker-daemon transport speaks an
+    # API version Docker 28 refuses: so skopeo writes a docker-archive file, and docker load reads it. Only the local
+    # copy for the scanners changes format; what is pushed is the layout itself.
+    archive=$(mktemp -d)/image.tar
+    skopeo copy --quiet "oci:$layout" "docker-archive:$archive:$tag"
+    docker load --quiet --input "$archive"
+    rm -f "$archive"
+    docker image inspect "$tag" >/dev/null
     ;;
   push)
     layout=${2:?layout}; ref=${3:?ref}
