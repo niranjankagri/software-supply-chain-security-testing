@@ -22,6 +22,7 @@ runs the published image and refuses everything else.
 | Is the image hardened? | Non-root, no pip in either interpreter, and a package whose bytes do not match its hash stops the build | TC-608 to TC-610 |
 | Where was it built? | The release workflow attests SLSA build provenance and the SBOM with GitHub artifact attestations (Sigstore). A separate read-only job verifies them. A tampered archive, another workflow, another repository, an image never built here and another commit must all be refused | TC-401 to TC-408, TC-611 to TC-620 |
 | Does the cluster refuse what was not built here? | A Kyverno `ImageValidatingPolicy` in a kind cluster verifies the signed provenance and SBOM of every container before a pod is created. Real images without a signature, or signed by another repository, workflow or branch, must be refused. Only platform admins may switch the policy off | TC-409 to TC-412, TC-701 to TC-716 |
+| Which findings do not apply? | An OpenVEX document marks base-image findings as not affected, by package, with a justification. The gate applies it; each claim is checked against the released image | TC-310 to TC-317, TC-621 to TC-623 |
 | Can anyone rebuild it? | The Dockerfile is built twice from one commit on two runners and compared byte for byte; any difference is named by layer, file and attribute | TC-801 to TC-811 |
 
 Every case is listed in [docs/manual-test-cases.md](docs/manual-test-cases.md), with the steps to repeat it by hand.
@@ -120,6 +121,22 @@ off for everybody outside `shipyard:platform-admins`, even when RBAC allows them
 that RBAC says yes, so it is the guard that refuses. Scaling Kyverno to 2 or adding a label still works, and the
 platform admins can still break glass (TC-716).
 
+## VEX: which findings do not affect the image, and why
+
+The release image carries about 270 base-image findings, almost all without a Debian fix. Most of them cannot be
+reached at all: they are in packages that ship no code, or only programs that Shipyard never starts.
+[`policies/vex/assessments.toml`](policies/vex/assessments.toml) says that once per package, and
+`scripts/update_vex.py` writes one OpenVEX statement per reported vulnerability in those packages to
+[`policies/vex/shipyard.openvex.json`](policies/vex/shipyard.openvex.json). The gate applies it (`--vex`): such a
+finding is listed under "Not affected (VEX)" with its justification, instead of in the counts. On the first run: 51
+findings in ten packages.
+
+A VEX file is only as good as its claims, so each one is tested against the released image (TC-621): a "no-code"
+package must install no executable, a "programs-only" package no shared library another program could load. TC-316
+reads Shipyard's code for any way to start a process, and TC-622 lists the processes of the running container: only
+gunicorn. Only `not_affected` takes a finding out; `affected`, `fixed` and `under_investigation` change nothing, and
+the vulnerable image is still blocked by exactly the planted advisories with the VEX file applied (TC-623).
+
 ## Reproducible build: the same commit, the same image
 
 [`reproducible.yml`](.github/workflows/reproducible.yml) builds `app/Dockerfile` on two runners from the same commit:
@@ -208,7 +225,9 @@ Each protection was broken on purpose to confirm that a test notices:
   Kyverno's webhook configurations are not guarded for the same reason. Keep cluster-admin to that one group.
 - **No test for an image from a self-hosted runner.** The rule exists, and TC-711 shows that it is evaluated, but no
   such image is published.
-- **No VEX.** Base-image findings that do not apply are reported, not documented as not affecting.
+- **VEX covers packages, not single CVEs.** The statements say that whole packages cannot reach the service (no
+  code, or programs nothing starts), which the pipeline checks. Findings in libraries the service may load (OpenSSL,
+  glibc, zlib, ...) would need an analysis per CVE and are still reported, not explained.
 - **The published release is not rebuilt.** `reproducible.yml` proves the Dockerfile rebuilds to the same digest
   with its build settings. `release.yml` still builds with plain `docker build`, so the digest on GHCR is not that
   digest, and nobody compares a later rebuild with what was published. Building the release with the same settings

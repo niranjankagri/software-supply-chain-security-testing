@@ -4,6 +4,8 @@ A policy is data (policies/release.toml), not code, so a security reviewer can r
 Python. Each rule is a small strategy object: "a finding in this package class, this severity or worse, with or
 without a fix". A finding that matches any rule blocks the release unless an exception covers it; an exception has
 a reason and an expiry date, and an expired exception blocks the release itself, so nothing stays waived forever.
+A VEX statement (supplychain.vex) is different: "not affected", with a justification, so the finding needs no
+exception at all.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from datetime import date
 from pathlib import Path
 
 from supplychain.model import Finding, PackageClass, Severity
+from supplychain.vex import Statement, not_affected
 
 
 @dataclass(frozen=True)
@@ -66,6 +69,7 @@ class GateResult:
     waived: list[tuple[Finding, Waiver]] = field(default_factory=list)
     reported: list[Finding] = field(default_factory=list)  # visible in the report, but allowed
     unused_waivers: list[Waiver] = field(default_factory=list)  # a waiver nothing needs any more: remove it
+    not_affected: list[tuple[Finding, Statement]] = field(default_factory=list)  # VEX: does not apply to the image
 
     @property
     def passed(self) -> bool:
@@ -103,8 +107,8 @@ class Policy:
         )
         return cls(rules, waivers)
 
-    def evaluate(self, findings: Iterable[Finding], today: date) -> GateResult:
-        """Sorts every finding into blocking, waived or reported; expired waivers block too."""
+    def evaluate(self, findings: Iterable[Finding], today: date, vex: list[Statement] | None = None) -> GateResult:
+        """Sorts every finding into not affected (VEX), blocking, waived or reported; expired waivers block too."""
         result = GateResult()
         used: set[Waiver] = set()
         for waiver in self.waivers:
@@ -116,6 +120,10 @@ class Policy:
                     )
                 )
         for finding in findings:
+            statement = not_affected(finding, vex or [])
+            if statement is not None:
+                result.not_affected.append((finding, statement))
+                continue
             rule = next((rule for rule in self.rules if rule.blocks(finding)), None)
             if rule is None:
                 result.reported.append(finding)

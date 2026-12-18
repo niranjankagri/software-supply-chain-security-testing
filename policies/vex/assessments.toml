@@ -1,0 +1,72 @@
+# Why some base-image packages cannot affect Shipyard, whatever the vulnerability in them is.
+#
+# Each assessment is about the package, not about one CVE: what the package installs, and whether the running service
+# can ever reach it. scripts/update_vex.py turns them into one OpenVEX statement per vulnerability the scanners report
+# in these packages (policies/vex/shipyard.openvex.json), and the gate applies that file.
+#
+# Every claim here is checked against the real release image on every CI run (tests/pipeline, TC-621 to TC-623):
+#   - "no-code": the package installs no executable and no shared library (configuration or data only).
+#   - "programs-only": the package installs programs, but no shared library in the linker's search path, so no
+#     other program loads its code; and Shipyard starts no program: its code has no subprocess or exec call, and the
+#     running container has only gunicorn processes.
+# A package that stops passing its check stops being an assessment: remove it, and its findings are reported again.
+
+[[packages]]
+name = "login.defs"
+evidence = "no-code"
+justification = "vulnerable_code_not_present"
+impact = "The package installs only the configuration file /etc/login.defs; the vulnerable code is in programs of other packages."
+
+[[packages]]
+name = "ncurses-base"
+evidence = "no-code"
+justification = "vulnerable_code_not_present"
+impact = "The package installs only terminfo data files; no code from it runs."
+
+[[packages]]
+name = "bsdutils"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The package installs command-line programs (logger, script, ...) and no shared library; Shipyard runs gunicorn only and starts no other program."
+
+[[packages]]
+name = "dpkg"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The Debian package manager runs while the image is built, never in the running container; it installs no shared library."
+
+[[packages]]
+name = "login"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The package installs login programs and no shared library; Shipyard starts no other program, and nobody logs in to the container."
+
+[[packages]]
+name = "mount"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The package installs mount, umount and similar programs and no shared library; Shipyard starts no other program."
+
+[[packages]]
+name = "ncurses-bin"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The package installs terminal programs (tput, tic, ...) and no shared library; Shipyard starts no other program."
+
+[[packages]]
+name = "passwd"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The package installs account tools (useradd, passwd, ...) and no shared library; useradd ran once while the image was built, nothing runs it in the container."
+
+[[packages]]
+name = "perl-base"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+
+[[packages]]
+name = "util-linux"
+evidence = "programs-only"
+justification = "vulnerable_code_not_in_execute_path"
+impact = "The package installs system programs and no shared library; Shipyard starts no other program."

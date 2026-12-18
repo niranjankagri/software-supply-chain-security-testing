@@ -57,6 +57,14 @@ Setup for the manual steps: `pip install -e ".[dev]"`, Docker running, `python s
 | TC-307 | Valid through the last day | Waiver ending today | Still applies |
 | TC-308 | Policy file with waivers | Load a TOML policy with a rule and a waiver | Rule and waiver read; the date is a date |
 | TC-309 | A policy without rules refused | Load an empty policy file | Error: an empty policy would pass every image |
+| TC-310 | VEX takes out exactly its finding | `not_affected` for CVE-1 in `mount`, under a policy that blocks every base-image finding | CVE-1 in `mount` is not affected; CVE-2 in `mount` and CVE-1 in `libmount1` still block |
+| TC-311 | Other VEX statuses change nothing | The same statement as `affected`, `fixed`, `under_investigation` | The finding still blocks |
+| TC-312 | VEX matching | Statement by GHSA id; a Debian statement against a Python library of the same name; a PyPI statement | Alias matches; the library is not covered; the PyPI statement covers the library |
+| TC-313 | Invalid OpenVEX refused | Wrong `@context`, no or unknown justification, no impact statement, `affected` without action, unknown status, no package, no timestamp | Each refused with the reason |
+| TC-314 | Writing the document | Findings in an assessed package (twice, from both scanners), an unassessed package and a library | One statement per vulnerability in the assessed package, sorted; the same findings in another order give the same statements |
+| TC-315 | The repository's VEX file | Read `policies/vex/shipyard.openvex.json` against `assessments.toml` | Every statement is `not_affected` for the Shipyard image, in an assessed Debian package, with that assessment's justification and impact |
+| TC-316 | Shipyard starts no program | Read `app/shipyard/*.py` | No `subprocess`, `pty` or `multiprocessing`; no `os.system`, `os.exec*`, `os.spawn*`, `os.popen`, `os.fork` |
+| TC-317 | Gate command with `--vex` | Gate a CRITICAL base-image finding with a fix, without and with a VEX file; then with a broken VEX file | Blocked, then passed with "Not affected (VEX)"; the broken file is refused |
 
 ## Provenance (TC-4xx)
 
@@ -93,7 +101,7 @@ On real `gh attestation verify` output for a GitHub CLI release; each negative c
 | TC-510 | Waivers in the summary | Gate with all three advisories waived and one unused waiver | Exit 0; reasons and end dates shown; the unused waiver listed for removal |
 | TC-511 | This document matches the code | Compare the case ids here with the test names and `verify_release.py` | The same list both ways |
 
-## Pipeline on the real images (TC-601 to TC-610)
+## Pipeline on the real images (TC-601 to TC-610, TC-621 to TC-623)
 
 `REPORTS_DIR=reports pytest -m pipeline`, after `python scripts/scan_images.py`.
 
@@ -109,6 +117,9 @@ On real `gh attestation verify` output for a GitHub CLI release; each negative c
 | TC-608 | Container serves, non-root | Run the release image; `GET /api/version`; `id -u` | Version 1.0.0; uid 10001 |
 | TC-609 | No pip in the image | `python -m pip` with the venv's and the base image's interpreter | "No module named pip" for both |
 | TC-610 | Hash mismatch stops the build | Build with gunicorn's hashes changed | Build fails: "DO NOT MATCH THE HASHES" |
+| TC-621 | Each VEX assessment is true | For every package in `assessments.toml`, list its files in the release image (`/var/lib/dpkg/info/*.list`) | Installed; "no-code" packages have no ELF or executable file; "programs-only" packages have programs and no shared library in a linker directory |
+| TC-622 | Only gunicorn runs | Start the release, call every route, list `/proc/*/cmdline` | At least three processes (arbiter and two workers), all gunicorn |
+| TC-623 | VEX on the real reports | Gate the release and the vulnerable image with the VEX file | Release passes with base-image findings marked not affected (no library); the vulnerable image is still blocked by exactly the planted advisories |
 
 ## Release verification (TC-611 to TC-620)
 

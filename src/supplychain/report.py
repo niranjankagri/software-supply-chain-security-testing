@@ -6,7 +6,7 @@ without building findings by hand).
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 
 from supplychain.model import Finding, PackageClass, Severity
 from supplychain.policy import GateResult
@@ -23,6 +23,14 @@ def gate_markdown(title: str, result: GateResult, scanners: list[str]) -> str:
     if result.unused_waivers:
         lines += ["### Waivers nothing needs any more (remove them)", ""]
         lines += [f"- {w.vulnerability_id} in {w.package}" for w in result.unused_waivers] + [""]
+    if result.not_affected:
+        lines += [f"### Not affected (VEX): {len(result.not_affected)} findings", ""]
+        by_reason: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
+        for finding, statement in result.not_affected:
+            by_reason[(statement.justification or "", statement.impact or "")].add(finding.package)
+        for (justification, impact), packages in sorted(by_reason.items()):
+            lines.append(f"- `{justification}` ({', '.join(sorted(packages))}): {impact}")
+        lines.append("")
     lines += ["### Reported, not blocking", "", _counts_table(result.reported), ""]
     return "\n".join(lines)
 

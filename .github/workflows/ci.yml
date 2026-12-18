@@ -62,11 +62,13 @@ jobs:
         run: >-
           supplychain gate --title "Release image" --policy policies/release.toml
           --report reports/release/trivy-image.json --report reports/release/grype.json
+          --vex policies/vex/shipyard.openvex.json
 
       - name: Gate on the vulnerable image (must be blocked)
         run: |
           if supplychain gate --title "Vulnerable image (expected to be blocked)" --policy policies/release.toml \
-               --report reports/vulnerable/trivy-image.json --report reports/vulnerable/grype.json; then
+               --report reports/vulnerable/trivy-image.json --report reports/vulnerable/grype.json \
+               --vex policies/vex/shipyard.openvex.json; then
             echo "::error::The gate let the deliberately vulnerable image through"
             exit 1
           fi
