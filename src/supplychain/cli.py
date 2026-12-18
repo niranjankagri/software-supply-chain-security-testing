@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-from supplychain import provenance, reproducible, sbom
+from supplychain import provenance, reproducible, sbom, vex
 from supplychain.policy import Policy
 from supplychain.report import gate_markdown
 from supplychain.scanners import load_report, merge
@@ -31,6 +31,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     gate.add_argument("--policy", type=Path, required=True)
     gate.add_argument("--title", default="Vulnerability gate")
     gate.add_argument("--today", type=date.fromisoformat, default=None, help="evaluate waivers on this date")
+    gate.add_argument("--vex", type=Path, action="append", default=[], help="OpenVEX document (repeatable)")
 
     check = commands.add_parser("sbom", help="check SBOMs for completeness and against the pinned requirements")
     check.add_argument("--sbom", type=Path, action="append", required=True, help="CycloneDX or SPDX JSON (repeatable)")
@@ -57,7 +58,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _gate(args: argparse.Namespace) -> int:
     reports = [load_report(path) for path in args.report]
     findings = merge([report.findings() for report in reports])
-    result = Policy.from_toml(args.policy).evaluate(findings, today=args.today or date.today())
+    statements = [statement for path in args.vex for statement in vex.load(path)]
+    result = Policy.from_toml(args.policy).evaluate(findings, today=args.today or date.today(), vex=statements)
     _emit(gate_markdown(args.title, result, sorted({report.scanner for report in reports})))
     return PASSED if result.passed else BLOCKED
 

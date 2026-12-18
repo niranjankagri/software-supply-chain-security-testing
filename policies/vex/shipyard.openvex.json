@@ -1,0 +1,927 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/niranjankagri/software-supply-chain-security-testing/blob/main/policies/vex/shipyard.openvex.json",
+  "author": "niranjankagri/software-supply-chain-security-testing",
+  "timestamp": "2026-12-18T06:06:50Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs command-line programs (logger, script, ...) and no shared library; Shipyard runs gunicorn only and starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs command-line programs (logger, script, ...) and no shared library; Shipyard runs gunicorn only and starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs command-line programs (logger, script, ...) and no shared library; Shipyard runs gunicorn only and starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs command-line programs (logger, script, ...) and no shared library; Shipyard runs gunicorn only and starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs command-line programs (logger, script, ...) and no shared library; Shipyard runs gunicorn only and starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/bsdutils"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs command-line programs (logger, script, ...) and no shared library; Shipyard runs gunicorn only and starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-91094"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/dpkg"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The Debian package manager runs while the image is built, never in the running container; it installs no shared library."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs login programs and no shared library; Shipyard starts no other program, and nobody logs in to the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs login programs and no shared library; Shipyard starts no other program, and nobody logs in to the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs login programs and no shared library; Shipyard starts no other program, and nobody logs in to the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs login programs and no shared library; Shipyard starts no other program, and nobody logs in to the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs login programs and no shared library; Shipyard starts no other program, and nobody logs in to the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs login programs and no shared library; Shipyard starts no other program, and nobody logs in to the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2007-5686"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The package installs only the configuration file /etc/login.defs; the vulnerable code is in programs of other packages."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-56433"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The package installs only the configuration file /etc/login.defs; the vulnerable code is in programs of other packages."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135901"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The package installs only the configuration file /etc/login.defs; the vulnerable code is in programs of other packages."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The package installs only the configuration file /etc/login.defs; the vulnerable code is in programs of other packages."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0628843-DBAD28"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/login.defs"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The package installs only the configuration file /etc/login.defs; the vulnerable code is in programs of other packages."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs mount, umount and similar programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs mount, umount and similar programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs mount, umount and similar programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs mount, umount and similar programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs mount, umount and similar programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/mount"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs mount, umount and similar programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-6141"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/ncurses-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The package installs only terminfo data files; no code from it runs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-69720"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/ncurses-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The package installs only terminfo data files; no code from it runs."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-6141"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/ncurses-bin"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs terminal programs (tput, tic, ...) and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2025-69720"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/ncurses-bin"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs terminal programs (tput, tic, ...) and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2007-5686"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs account tools (useradd, passwd, ...) and no shared library; useradd ran once while the image was built, nothing runs it in the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-56433"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs account tools (useradd, passwd, ...) and no shared library; useradd ran once while the image was built, nothing runs it in the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-135901"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs account tools (useradd, passwd, ...) and no shared library; useradd ran once while the image was built, nothing runs it in the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-150246"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs account tools (useradd, passwd, ...) and no shared library; useradd ran once while the image was built, nothing runs it in the container."
+    },
+    {
+      "vulnerability": {
+        "name": "TEMP-0628843-DBAD28"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/passwd"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs account tools (useradd, passwd, ...) and no shared library; useradd ran once while the image was built, nothing runs it in the container."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2011-4116"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139841"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139842"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139843"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139845"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-148636"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151128"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-151129"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-15534"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-40558"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-82560"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-9538"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/perl-base"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs the perl interpreter and its modules, no shared library in the linker's search path; nothing in the running container starts perl."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2022-0563"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs system programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-3184"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs system programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-76642"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs system programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78408"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs system programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78409"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs system programs and no shared library; Shipyard starts no other program."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-78410"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/software-supply-chain-security-testing?repository_url=ghcr.io/niranjankagri/software-supply-chain-security-testing",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/util-linux"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The package installs system programs and no shared library; Shipyard starts no other program."
+    }
+  ]
+}
