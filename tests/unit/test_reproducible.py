@@ -9,6 +9,7 @@ import tarfile
 from pathlib import Path
 
 import pytest
+import yaml
 
 from supplychain.cli import main
 from supplychain.reproducible import compare, read_image
@@ -111,3 +112,31 @@ def test_tc_807_the_rebuild_command_fails_exactly_when_the_builds_differ(tmp_pat
     late = [("opt/app/main.py", b"print('hi')\n", EPOCH + 1), APP[1]]
     assert main(["rebuild", same[0], str(build(tmp_path, "c", late))]) == 1
     assert "## Reproducible build: DIFFERENT" in capsys.readouterr().out
+
+
+WORKFLOWS = Path(__file__).parents[2] / ".github" / "workflows"
+
+
+def run_lines(workflow: str) -> str:
+    """Every `run:` script of a workflow, joined: the commands, without the comments."""
+    data = yaml.safe_load((WORKFLOWS / workflow).read_text(encoding="utf-8"))
+    scripts = [step.get("run", "") for job in data["jobs"].values() for step in job.get("steps", [])]
+    return "\n".join(line for script in scripts for line in script.splitlines() if not line.strip().startswith("#"))
+
+
+def test_tc_808_the_published_release_is_the_reproducible_build():
+    # The release must be built by the script the reproducible check runs, and published without being rebuilt or
+    # re-encoded: a plain docker build or docker push would publish a digest nobody can rebuild
+    release, reproducible = run_lines("release.yml"), run_lines("reproducible.yml")
+    assert "scripts/build_release.sh release-oci" in release
+    assert "scripts/build_release.sh rebuilt" in release  # the rebuild job
+    assert "scripts/build_release.sh" in reproducible
+    assert "docker build " not in release and "docker buildx build" not in release
+    assert "docker push" not in release
+    assert "scripts/publish_release.sh push release-oci" in release
+    assert "scripts/publish_release.sh tag" in release
+    for command in ("load", "push", "tag"):  # rehearsed on every pull request
+        assert f"scripts/publish_release.sh {command}" in reproducible
+    script = (Path(__file__).parents[2] / "scripts" / "publish_release.sh").read_text(encoding="utf-8")
+    copies = [line for line in script.splitlines() if line.strip().startswith("skopeo copy")]
+    assert len(copies) == 2 and all("--preserve-digests" in line for line in copies)

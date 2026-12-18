@@ -182,5 +182,6 @@ commit (pinned BuildKit, `SOURCE_DATE_EPOCH` = commit time, no cache, `rewrite-t
 | TC-805 | Same files, other bytes | Another owner name in the tar headers | Still DIFFERENT: "same files and metadata, different bytes" |
 | TC-806 | Multi-platform index | A layout with two manifests | Refused: compare one platform at a time |
 | TC-807 | Command | `supplychain rebuild` on identical, then on different builds | Exit 0, then exit 1 with "DIFFERENT" in the summary |
+| TC-808 | The release is the reproducible build | Read the `run:` commands of `release.yml` and `reproducible.yml` | Both build with `scripts/build_release.sh`; the release has a rebuild job, no `docker build` or `docker push`, pushes and tags with `publish_release.sh` (both `skopeo copy` lines keep digests); the PR rehearsal runs load, push and tag |
 | TC-810 | The release Dockerfile | Build twice on two runners; compare | The same manifest digest; the release's own files are in the image |
 | TC-811 | No date of the build day | Read the image config and `/etc/shadow` of the build | `created` is the commit time; the user's last password change is empty (useradd wrote the day of the build) |
