@@ -57,7 +57,5 @@ def test_tc_811_nothing_in_the_image_depends_on_the_day_of_the_build():
     # useradd writes "days since 1970" of the last password change into /etc/shadow
     shadow = file_in_image(Path(DIRS[0]), "etc/shadow").decode()
     [entry] = [line for line in shadow.splitlines() if line.startswith("shipyard:")]
-    last_change = entry.split(":")[2]
-    assert last_change in ("", str(epoch // 86400)), (
-        f"/etc/shadow has day {last_change}, the commit is day {epoch // 86400}"
-    )
+    # Empty, not "the commit's day": on a PR the commit is from today, and that would prove nothing
+    assert entry.split(":")[2] == "", f"/etc/shadow still holds a date: {entry}"

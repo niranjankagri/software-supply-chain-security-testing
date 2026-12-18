@@ -25,8 +25,11 @@ LABEL org.opencontainers.image.source="https://github.com/niranjankagri/software
       org.opencontainers.image.description="Shipyard release-notes service (supply-chain testing demo)" \
       org.opencontainers.image.licenses="MIT"
 # pip is a build tool: the running service never needs it, so it is not shipped (and cannot raise findings)
+# useradd writes today's date (days since 1970) as the last password change into /etc/shadow, so a rebuild next week
+# would differ. The account has no password; the empty field just means "no password aging" (tests/rebuild TC-811).
 RUN python -m pip uninstall --yes pip \
-    && useradd --system --uid 10001 --no-create-home shipyard
+    && useradd --system --uid 10001 --no-create-home shipyard \
+    && sed -i -E 's/^(shipyard:[^:]*:)[0-9]*:/\1:/' /etc/shadow /etc/shadow-
 COPY --from=build /opt/venv /opt/venv
 COPY app/shipyard /opt/shipyard/shipyard
 ENV PATH=/opt/venv/bin:$PATH \
