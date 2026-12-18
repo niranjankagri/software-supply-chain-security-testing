@@ -203,7 +203,8 @@ def test_tc_714_the_app_team_cannot_switch_the_policy_off(cluster, change):
 
 def test_tc_714_the_app_team_can_still_deploy_the_release(cluster):
     # Control: the role is not simply empty, and it ends at its own namespace
-    run = ("run", "release", f"--image={images.RELEASE}", "--dry-run=server")
+    # Not "release": the release_pod fixture may still be running under that name
+    run = ("run", "release-by-app-team", f"--image={images.RELEASE}", "--dry-run=server")
     as_app_team = cluster.ask(*APP_TEAM.args, "-n", PROTECTED, *run)
     assert as_app_team.admitted, as_app_team.message
     elsewhere = cluster.ask(*APP_TEAM.args, "-n", UNPROTECTED, *run)
