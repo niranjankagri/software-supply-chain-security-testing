@@ -144,6 +144,16 @@ pinned BuildKit, `SOURCE_DATE_EPOCH` = the commit's time, no cache, every file t
 time. `supplychain rebuild` compares the two OCI layouts and, when the digests differ, names each difference: layer,
 file and attribute (content, timestamp, owner, mode) or config field.
 
+The release is that build. [`scripts/build_release.sh`](scripts/build_release.sh) is the only place the build
+settings live; `release.yml` runs it, scans the result, and pushes the OCI layout byte for byte
+([`scripts/publish_release.sh`](scripts/publish_release.sh), `skopeo --preserve-digests`, which fails rather than
+re-encode). Then its `rebuild` job builds the same commit again on a fresh runner and must get the digest GHCR
+serves. On every pull request `reproducible.yml` rehearses the load, push and tag commands against a local registry,
+so a change to publishing is tested before the release depends on it (TC-808 checks that the workflows keep it so).
+
+To check a release yourself: check out its commit (`org.opencontainers.image.revision` in the image), run
+`scripts/build_release.sh out` with Docker, and compare the printed digest with the one you pulled.
+
 ### A fourth finding: every .pyc file differed
 
 The first run was DIFFERENT, and the comparison listed every `.pyc` file in the virtual environment, by content.
@@ -226,10 +236,8 @@ Each protection was broken on purpose to confirm that a test notices:
 - **VEX covers packages, not single CVEs.** The statements say that whole packages cannot reach the service (no
   code, or programs nothing starts), which the pipeline checks. Findings in libraries the service may load (OpenSSL,
   glibc, zlib, ...) would need an analysis per CVE and are still reported, not explained.
-- **The published release is not rebuilt.** `reproducible.yml` proves the Dockerfile rebuilds to the same digest
-  with its build settings. `release.yml` still builds with plain `docker build`, so the digest on GHCR is not that
-  digest, and nobody compares a later rebuild with what was published. Building the release with the same settings
-  is the next step.
+- **Rebuilt for linux/amd64 only, with Docker.** The reproducible digest depends on the pinned BuildKit and on
+  the base image digest and package hashes; a rebuild with another builder (Podman, kaniko) is not expected to match.
 - **Scanner results change daily.** A new advisory can turn the weekly CI run red without a code change; that is
   intended.
 

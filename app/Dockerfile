@@ -23,7 +23,8 @@ FROM ${PYTHON_IMAGE}
 ARG SHIPYARD_COMMIT=unknown
 LABEL org.opencontainers.image.source="https://github.com/niranjankagri/software-supply-chain-security-testing" \
       org.opencontainers.image.description="Shipyard release-notes service (supply-chain testing demo)" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.revision="${SHIPYARD_COMMIT}"
 # pip is a build tool: the running service never needs it, so it is not shipped (and cannot raise findings)
 # useradd writes today's date (days since 1970) as the last password change into /etc/shadow, so a rebuild next week
 # would differ. The account has no password; the empty field just means "no password aging" (tests/rebuild TC-811).

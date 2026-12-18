@@ -39,6 +39,7 @@ app/ ──► docker build ──► image ──┬─► Syft ──► SBOM 
 | Gate on both images | `supplychain gate` in `ci.yml` (the vulnerable image must be blocked) | every push and PR, weekly |
 | Admission control in a real cluster | `tests/cluster/`, `admission.yml` | every push and PR, weekly; a required check |
 | Reproducible build: two builds of one commit compared | `tests/rebuild/`, `reproducible.yml`, `supplychain rebuild` | every push and PR, weekly |
+| The published release is that build: pushed byte for byte, rebuilt from source after publishing | `scripts/build_release.sh`, `scripts/publish_release.sh`, `release.yml` (rebuild job), PR rehearsal in `reproducible.yml`, TC-808 | every release; rehearsal on every PR |
 | Release verification, positive and negative | `scripts/verify_release.py` in `release.yml` | every release from main |
 
 ## Design patterns

@@ -1,7 +1,10 @@
 # Publishes Shipyard from main, and proves where it came from.
 #
 #   release: build -> SBOMs and scans -> SBOM check and vulnerability gate -> push to GHCR -> attest -> tag main
-#            (SLSA build provenance and the CycloneDX SBOM for the image, provenance for the evidence archive)
+#            (SLSA build provenance and the CycloneDX SBOM for the image, provenance for the evidence archive).
+#            The build is scripts/build_release.sh, and the OCI layout it writes is pushed byte for byte (skopeo
+#            --preserve-digests), so the published digest is the one a rebuild of the commit gives.
+#   rebuild: another runner builds the same commit from source and must get the published digest
 #   verify:  a separate job with read-only permissions checks the published release the way a consumer would,
 #            and checks that tampered or foreign artifacts are refused (scripts/verify_release.py, TC-611..620)
 #
@@ -47,10 +50,13 @@ jobs:
           python-version: "3.13"
       - run: pip install -e .
 
-      - name: Build the release image
-        run: >-
-          docker build --file app/Dockerfile --build-arg SHIPYARD_COMMIT="$GITHUB_SHA"
-          --label org.opencontainers.image.revision="$GITHUB_SHA" --tag "$IMAGE:sha-$GITHUB_SHA" .
+      - name: Build the release image (scripts/build_release.sh, the reproducible build)
+        id: build
+        run: |
+          digest=$(scripts/build_release.sh release-oci | tail -n 1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          # The scanners read the image from the Docker daemon: the same layout, so the same image
+          scripts/publish_release.sh load release-oci "$IMAGE:sha-$GITHUB_SHA"
 
       - name: SBOMs and scans
         run: python scripts/scan_images.py --no-build --image release="$IMAGE:sha-$GITHUB_SHA"
@@ -72,10 +78,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push --quiet "$IMAGE:sha-$GITHUB_SHA"
-          # The digest the registry serves: what a consumer pulls by, and what the attestations name
-          digest=$(docker buildx imagetools inspect "$IMAGE:sha-$GITHUB_SHA" --format '{{json .Manifest}}' | jq -r .digest)
-          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for the pushed image"; exit 1; }
+          echo "$GH_TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          # The layout as built, not the daemon's copy, so the published digest is the reproducible one. The script
+          # prints the digest the registry serves (what a consumer pulls by, and what the attestations name) and
+          # fails if it is not the digest the build wrote.
+          digest=$(scripts/publish_release.sh push release-oci "$IMAGE:sha-$GITHUB_SHA")
+          [[ "$digest" == "${{ steps.build.outputs.digest }}" ]] || { echo "::error::pushed $digest"; exit 1; }
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
           echo "Pushed \`$IMAGE@$digest\`" >> "$GITHUB_STEP_SUMMARY"
 
@@ -96,8 +104,8 @@ jobs:
 
       - name: Move the main tag (the image is attested now)
         run: |
-          docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:main"
-          docker push --quiet "$IMAGE:main"
+          # A copy inside the registry: the tag points at the attested digest, nothing is rebuilt or recompressed
+          scripts/publish_release.sh tag "$IMAGE@${{ steps.push.outputs.digest }}" "$IMAGE:main"
 
       - name: Release evidence archive (SBOMs, scans, policy)
         run: tar --sort=name -czf release-evidence.tar.gz reports/release policies/release.toml
@@ -111,6 +119,21 @@ jobs:
         with:
           name: release-evidence
           path: release-evidence.tar.gz
+
+  rebuild:
+    name: Rebuild the published release from source
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Same commit, another runner, the same digest
+        run: |
+          published="${{ needs.release.outputs.digest }}"
+          rebuilt=$(scripts/build_release.sh rebuilt | tail -n 1)
+          echo "Published \`$published\`, rebuilt from \`$GITHUB_SHA\`: \`$rebuilt\`" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$rebuilt" == "$published" ]] || { echo "::error::the rebuild gives $rebuilt, GHCR has $published"; exit 1; }
 
   verify:
     name: Verify the release as a consumer
