@@ -29,7 +29,7 @@ LABEL org.opencontainers.image.source="https://github.com/niranjankagri/software
 # would differ. The account has no password; the empty field just means "no password aging" (tests/rebuild TC-811).
 RUN python -m pip uninstall --yes pip \
     && useradd --system --uid 10001 --no-create-home shipyard \
-    && sed -i -E 's/^(shipyard:[^:]*:)[0-9]*:/\1:/' /etc/shadow /etc/shadow-
+    && sed -i -E 's/^(shipyard:[^:]*:)[0-9]*:/\1:/' /etc/shadow
 COPY --from=build /opt/venv /opt/venv
 COPY app/shipyard /opt/shipyard/shipyard
 ENV PATH=/opt/venv/bin:$PATH \
