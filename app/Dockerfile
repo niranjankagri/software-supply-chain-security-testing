@@ -10,10 +10,13 @@ ARG PYTHON_IMAGE=python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846c
 FROM ${PYTHON_IMAGE} AS build
 ARG REQUIREMENTS=requirements.txt
 COPY app/${REQUIREMENTS} /tmp/requirements.txt
-# --require-hashes: every package must match a pinned SHA-256; --no-deps: nothing outside the list gets in
+# --require-hashes: every package must match a pinned SHA-256; --no-deps: nothing outside the list gets in.
+# --no-compile, then compileall with unchecked-hash: pip's own .pyc files carry the time of the install, so two builds
+# of the same commit differed in every one of them (reproducible.yml). A hash-based .pyc depends only on its source.
 RUN python -m venv /opt/venv \
-    && /opt/venv/bin/pip install --no-cache-dir --require-hashes --no-deps -r /tmp/requirements.txt \
-    && /opt/venv/bin/pip uninstall --yes pip
+    && /opt/venv/bin/pip install --no-cache-dir --no-compile --require-hashes --no-deps -r /tmp/requirements.txt \
+    && /opt/venv/bin/pip uninstall --yes pip \
+    && /opt/venv/bin/python -m compileall -q --invalidation-mode unchecked-hash /opt/venv/lib
 
 FROM ${PYTHON_IMAGE}
 # The commit the image was built from; GET /api/version reports it (the provenance attestation names the same one)
@@ -22,8 +25,11 @@ LABEL org.opencontainers.image.source="https://github.com/niranjankagri/software
       org.opencontainers.image.description="Shipyard release-notes service (supply-chain testing demo)" \
       org.opencontainers.image.licenses="MIT"
 # pip is a build tool: the running service never needs it, so it is not shipped (and cannot raise findings)
+# useradd writes today's date (days since 1970) as the last password change into /etc/shadow, so a rebuild next week
+# would differ. The account has no password; the empty field just means "no password aging" (tests/rebuild TC-811).
 RUN python -m pip uninstall --yes pip \
-    && useradd --system --uid 10001 --no-create-home shipyard
+    && useradd --system --uid 10001 --no-create-home shipyard \
+    && sed -i -E 's/^(shipyard:[^:]*:)[0-9]*:/\1:/' /etc/shadow
 COPY --from=build /opt/venv /opt/venv
 COPY app/shipyard /opt/shipyard/shipyard
 ENV PATH=/opt/venv/bin:$PATH \

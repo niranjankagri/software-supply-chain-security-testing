@@ -153,3 +153,22 @@ policy, for the expected reason; a timeout does not count.
 | TC-714 | The app team cannot switch the policy off | As `shipyard:deployers` (`--as-group`), each with `--dry-run=server`: remove the label, set it to false, scale Kyverno to 0, delete Kyverno or its namespace, set the policy to Audit, delete it. Then run the release in `shipyard` and in `playground` | All seven forbidden by RBAC; the release is admitted in `shipyard`, forbidden in `playground` |
 | TC-715 | An operator is stopped by the guard | As `shipyard:cluster-operators`: `kubectl auth can-i` each change, then the same seven changes. Then scale Kyverno to 2, add another label, protect `playground` | RBAC says yes; the guard refuses all seven; the three ordinary changes are admitted |
 | TC-716 | Break glass | As `shipyard:platform-admins`: remove the label, scale Kyverno to 0, set the policy to Audit. As kind's own admin: remove the label | Admitted for the platform admin; kind's admin (a cluster-admin outside the group) is refused |
+
+## Reproducible build (TC-801 to TC-811)
+
+TC-801 to TC-807 compare small OCI layouts the tests write (`tests/unit/test_reproducible.py`). TC-810 is run by
+`reproducible.yml` on every push, every PR and weekly: the release Dockerfile is built on two runners from the same
+commit (pinned BuildKit, `SOURCE_DATE_EPOCH` = commit time, no cache, `rewrite-timestamp=true`). By hand:
+`supplychain rebuild build-1 build-2` on two `docker buildx build --output type=oci,tar=false` layouts.
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| TC-801 | Identical builds | Compare two layouts with the same files and config | IDENTICAL, no differences listed |
+| TC-802 | One timestamp | One file one minute later in build 2 | Only `layer 2: opt/app/main.py (mtime)`; the unchanged base layer is not listed |
+| TC-803 | Content and extra files | Changed content, a file missing, a file added | Each named, with size and content for the changed one |
+| TC-804 | Image config | Another `created` time, the same files | `created` named; no layer differences |
+| TC-805 | Same files, other bytes | Another owner name in the tar headers | Still DIFFERENT: "same files and metadata, different bytes" |
+| TC-806 | Multi-platform index | A layout with two manifests | Refused: compare one platform at a time |
+| TC-807 | Command | `supplychain rebuild` on identical, then on different builds | Exit 0, then exit 1 with "DIFFERENT" in the summary |
+| TC-810 | The release Dockerfile | Build twice on two runners; compare | The same manifest digest; the release's own files are in the image |
+| TC-811 | No date of the build day | Read the image config and `/etc/shadow` of the build | `created` is the commit time; the user's last password change is empty (useradd wrote the day of the build) |

@@ -36,7 +36,8 @@ app/ ──► docker build ──► image ──┬─► Syft ──► SBOM 
 | Unit: adapters, SBOM model, policy, provenance, CLI | `tests/unit/` on `tests/fixtures/` (trimmed real output) | every push and PR |
 | Pipeline: real images and scanner output | `tests/pipeline/`, `scripts/scan_images.py` | every push and PR, weekly |
 | Gate on both images | `supplychain gate` in `ci.yml` (the vulnerable image must be blocked) | every push and PR, weekly |
-| Admission control in a real cluster | `tests/cluster/`, `admission.yml` | every push and PR, weekly (not a required check yet) |
+| Admission control in a real cluster | `tests/cluster/`, `admission.yml` | every push and PR, weekly; a required check |
+| Reproducible build: two builds of one commit compared | `tests/rebuild/`, `reproducible.yml`, `supplychain rebuild` | every push and PR, weekly |
 | Release verification, positive and negative | `scripts/verify_release.py` in `release.yml` | every release from main |
 
 ## Design patterns

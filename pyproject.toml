@@ -39,6 +39,7 @@ addopts = "-ra --strict-markers"
 markers = [
     "pipeline: checks the real images and scanner output in REPORTS_DIR (written by scripts/scan_images.py); skipped when it is not set",
     "cluster: deploys to the cluster scripts/admission_cluster.py created; skipped when ADMISSION_KUBECONFIG is not set",
+    "rebuild: compares two builds of the release image in REBUILD_DIRS (reproducible.yml); skipped when it is not set",
 ]
 
 [tool.coverage.run]
