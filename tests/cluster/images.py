@@ -28,8 +28,8 @@ OTHER_REPOSITORY_SIGNER = "https://github.com/kyverno/test-images/.github/workfl
 BASE_IMAGE = "docker.io/library/python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
 
 # Published by .github/workflows/admission-fixture-runner.yml: the same workflow, once on a GitHub-hosted runner and
-# once on a self-hosted one, so only the runner type in the signed provenance differs (TC-717). None until both runs
-# are recorded here; TC-717 is skipped until then.
+# once on a self-hosted one, so only the runner type in the signed provenance differs (TC-717). Published 18 Dec 2026:
+# runs 50241523266 (hosted) and 50244085849 (an ephemeral runner, scripts/self_hosted_runner.py).
 RUNNER_FIXTURE_SIGNER = f"{SIGNER}/admission-fixture-runner.yml@refs/heads/main"
-RUNNER_HOSTED: str | None = None
-RUNNER_SELF_HOSTED: str | None = None
+RUNNER_HOSTED: str | None = f"{PACKAGE}@sha256:4abecff64aaad0c53535566d6337fe2703d4ababef171ad05ebe333adc889fb3"
+RUNNER_SELF_HOSTED: str | None = f"{PACKAGE}@sha256:ecdb62871796f42a6607c51dd52c7c9699c3368e7d0335ff600f712806741fce"
