@@ -131,3 +131,20 @@ upgraded the vulnerable pins.
   was built
 - [rag-chatbot-quality-gate](https://github.com/niranjankagri/rag-chatbot-quality-gate): the gate as configuration
   and planted failures, applied to vulnerabilities instead of answers
+
+## A self-hosted runner for one fixture
+
+The admission policy refuses images built on a self-hosted runner. GitHub writes the runner type into the signed
+provenance from its own OIDC token, so no hosted job can fake a self-hosted image: TC-717 needs one real run.
+
+| Step | Who | What |
+|---|---|---|
+| 1 | Repository owner | Settings > Actions > Runners > New self-hosted runner: copy the registration token (valid one hour) |
+| 2 | Owner's machine, Docker running | `python scripts/self_hosted_runner.py` asks for the token (not echoed, not stored) and starts the official runner image, pinned by digest, as an ephemeral runner with the label `shipyard-fixture` |
+| 3 | Anyone with write access | `gh workflow run admission-fixture-runner.yml -f runner=self-hosted`, then `-f runner=hosted` |
+| 4 | | The runner takes the one job, deregisters itself, the container is removed. Record both digests in `tests/cluster/images.py` |
+
+Why this is safe enough for a public repository: the runner exists for minutes, takes exactly one job, and listens
+for a label that only `admission-fixture-runner.yml` uses, a workflow that runs only when started by hand on main. No
+pull-request workflow asks for that label. It does use the machine's Docker daemon (to build and push), which is why
+it is not left running.

@@ -26,3 +26,10 @@ OTHER_REPOSITORY_SIGNER = "https://github.com/kyverno/test-images/.github/workfl
 
 # The official image the release is built on (app/Dockerfile): well known, and still never built here
 BASE_IMAGE = "docker.io/library/python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
+
+# Published by .github/workflows/admission-fixture-runner.yml: the same workflow, once on a GitHub-hosted runner and
+# once on a self-hosted one, so only the runner type in the signed provenance differs (TC-717). None until both runs
+# are recorded here; TC-717 is skipped until then.
+RUNNER_FIXTURE_SIGNER = f"{SIGNER}/admission-fixture-runner.yml@refs/heads/main"
+RUNNER_HOSTED: str | None = None
+RUNNER_SELF_HOSTED: str | None = None

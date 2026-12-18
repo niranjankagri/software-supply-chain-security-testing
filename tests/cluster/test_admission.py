@@ -156,6 +156,41 @@ def test_tc_711_the_runner_and_sbom_rules_each_refuse_on_their_own(cluster, rule
         cluster.kubectl("delete", "namespace", name, "--wait=false")
 
 
+@pytest.mark.skipif(
+    images.RUNNER_SELF_HOSTED is None or images.RUNNER_HOSTED is None,
+    reason="admission-fixture-runner.yml has not been run on both runner types yet (tests/cluster/images.py)",
+)
+def test_tc_717_an_image_built_on_a_self_hosted_runner_is_refused_by_the_runner_rule_alone(cluster):
+    """The release policy, trusting the fixture workflow instead of release.yml: both fixture images pass the
+    signature and SBOM rules, so the runner rule is the only one that can tell them apart."""
+    assert images.RUNNER_HOSTED is not None and images.RUNNER_SELF_HOSTED is not None
+    policy = copy.deepcopy(yaml.safe_load(POLICY.read_text(encoding="utf-8")))
+    name = policy["metadata"]["name"] = "runner-fixture"
+    spec = policy["spec"]
+    spec["matchConstraints"]["namespaceSelector"] = {"matchLabels": {"rule": name}}
+    [identity] = spec["attestors"][0]["cosign"]["keyless"]["identities"]
+    identity["subject"] = images.RUNNER_FIXTURE_SIGNER
+    messages = [v["message"] for v in spec["validations"]]
+    namespace = {"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": name, "labels": {"rule": name}}}
+    cluster.kubectl("apply", "-f", "-", stdin=json.dumps(namespace))
+    cluster.kubectl("apply", "-f", "-", stdin=json.dumps(policy))
+    try:
+        for _ in range(20):  # admitted until Kyverno has registered the new policy
+            refused = cluster.create(pod("self-hosted", images.RUNNER_SELF_HOSTED), name, dry_run=True)
+            if not refused.admitted:
+                break
+            time.sleep(3)
+        assert refused.refused_by(name), refused
+        assert messages[1] in refused.message  # the runner rule
+        assert messages[0] not in refused.message  # the signature rule, checked first, held: right signer
+        # Control: the same workflow on a GitHub-hosted runner passes every rule of the same policy, SBOM included
+        hosted = cluster.create(pod("hosted", images.RUNNER_HOSTED), name, dry_run=True)
+        assert hosted.admitted, hosted.message
+    finally:
+        cluster.kubectl("delete", "imagevalidatingpolicy", name)
+        cluster.kubectl("delete", "namespace", name, "--wait=false")
+
+
 def changed_policy(rule: str) -> dict:
     policy = copy.deepcopy(yaml.safe_load(POLICY.read_text(encoding="utf-8")))
     policy["metadata"]["name"] = f"changed-{rule}"

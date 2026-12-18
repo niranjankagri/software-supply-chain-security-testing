@@ -1,0 +1,77 @@
+# Publishes two images for TC-717: the same content, provenance and SBOM, built by this workflow once on a
+# GitHub-hosted runner and once on a self-hosted one. GitHub writes the runner type into the signed provenance, so
+# only a real self-hosted run can produce the second image. Run by hand, twice (runner: hosted, then self-hosted);
+# the tests pin both images by digest (tests/cluster/images.py).
+#
+# The self-hosted runner is a throwaway container, registered for one job and gone afterwards
+# (docs/framework-design.md, "A self-hosted runner for one fixture"). No other workflow asks for its label, and this one
+# only runs when started by hand, so a pull request can never send code to it.
+name: Admission fixture (runner type)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Where to build
+        type: choice
+        options: [hosted, self-hosted]
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  TAG: ghcr.io/${{ github.repository }}:fixture-runner-${{ inputs.runner }}
+
+jobs:
+  publish:
+    name: Build and attest on a ${{ inputs.runner }} runner
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.runner == 'self-hosted' && fromJSON('["self-hosted", "shipyard-fixture"]') || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # push the image and its attestations to GHCR
+      id-token: write # the OIDC token Sigstore turns into a short-lived signing certificate
+      attestations: write # store the attestations with the repository
+      artifact-metadata: write # the storage record that links an attestation to the pushed image
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only docker is needed on the runner: no jq, no Python, and no folder shared with the Docker host (a runner in a
+      # container sees other paths than the daemon it talks to), so Syft writes the SBOM to stdout
+      - name: Build, push, SBOM
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          # The label gives each runner type a digest of its own: an attestation belongs to a digest
+          docker build --quiet --file app/Dockerfile --label "shipyard.admission-fixture=runner-${{ inputs.runner }}" \
+            --tag "$TAG" .
+          docker push --quiet "$TAG"
+          digest=$(docker buildx imagetools inspect "$TAG" --format '{{.Manifest.Digest}}')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $TAG"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          syft=$(sed -n 's/^FROM \(anchore\/syft[^ ]*\) AS syft$/\1/p' scanners/Dockerfile)
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$syft" "docker:$TAG" -o cyclonedx-json \
+            > sbom.cdx.json
+          grep -q '"bomFormat": *"CycloneDX"' sbom.cdx.json
+          echo "- \`$IMAGE@$digest\` (${{ inputs.runner }})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest the SBOM
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          sbom-path: sbom.cdx.json
+          push-to-registry: true
