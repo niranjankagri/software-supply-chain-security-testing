@@ -11,6 +11,24 @@ from dataclasses import dataclass
 from typing import Any
 
 POLICY_NAME = "require-release-provenance"
+GUARD_NAME = "protect-admission-control"
+
+
+@dataclass(frozen=True)
+class Person:
+    """Someone from policies/admission/access.yaml. The test cluster's admin acts as them by impersonation."""
+
+    user: str
+    group: str
+
+    @property
+    def args(self) -> tuple[str, str]:
+        return f"--as={self.user}", f"--as-group={self.group}"
+
+
+APP_TEAM = Person("app-team", "shipyard:deployers")
+OPERATOR = Person("operator", "shipyard:cluster-operators")
+PLATFORM_ADMIN = Person("platform-admin", "shipyard:platform-admins")
 
 
 @dataclass(frozen=True)
@@ -23,6 +41,15 @@ class Answer:
     def refused_by(self, policy: str = POLICY_NAME) -> bool:
         """Refused by this policy's decision, not by a typo, a timeout or a webhook that cannot be reached."""
         return not self.admitted and f"Policy {policy} failed" in self.message
+
+    def forbidden_by_rbac(self, person: Person) -> bool:
+        """Refused by RBAC: the API server never got as far as admission."""
+        return not self.admitted and f'User "{person.user}" cannot' in self.message
+
+    @property
+    def refused_by_guard(self) -> bool:
+        """Refused by protect-admission-control.yaml, the built-in policy that guards the image policy."""
+        return not self.admitted and f"ValidatingAdmissionPolicy '{GUARD_NAME}'" in self.message
 
     @property
     def signer_found(self) -> str | None:

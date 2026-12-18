@@ -1,6 +1,6 @@
 """Creates a local cluster that admits only images this repository's release workflow built, for the cluster tests.
 
-    python scripts/admission_cluster.py up      # kind cluster, Kyverno, the policy, two namespaces
+    python scripts/admission_cluster.py up      # kind cluster, Kyverno, the policy, two namespaces, RBAC, the guard
     ADMISSION_KUBECONFIG=.kube/admission pytest -m cluster -v
     python scripts/admission_cluster.py down
 
@@ -24,6 +24,9 @@ CLUSTER = "shipyard-admission"
 KUBECONFIG = ROOT / ".kube" / "admission"
 POLICY = ROOT / "policies" / "admission" / "require-release-provenance.yaml"
 POLICY_NAME = "require-release-provenance"
+# Who may change what (RBAC), and the built-in policy that keeps everybody but platform admins from switching it off
+ACCESS = ROOT / "policies" / "admission" / "access.yaml"
+GUARD = ROOT / "policies" / "admission" / "protect-admission-control.yaml"
 
 # Update the node image together with kind (its release notes list the digests), and Kyverno's version with its hash
 NODE_IMAGE = "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
@@ -75,6 +78,14 @@ def enforcing() -> bool:
     return result.returncode != 0 and f"Policy {POLICY_NAME} failed" in result.stderr
 
 
+def guarded() -> bool:
+    """An operator, whom RBAC allows to edit namespaces, cannot take the label off (a dry run: nothing changes)."""
+    command = ["kubectl", "label", "namespace", PROTECTED, "supply-chain.shipyard/enforce-", "--dry-run=server"]
+    command += ["--as=operator", "--as-group=shipyard:cluster-operators"]
+    result = run(*command, check=False, capture=True)
+    return result.returncode != 0 and "ValidatingAdmissionPolicy 'protect-admission-control'" in result.stderr
+
+
 def up() -> None:
     KUBECONFIG.parent.mkdir(exist_ok=True)
     manifest = kyverno_manifest()
@@ -87,6 +98,9 @@ def up() -> None:
     run("kubectl", "label", "namespace", PROTECTED, "supply-chain.shipyard/enforce=true")
     wait_until("the policy is installed", policy_applied)
     wait_until("the policy refuses a foreign image", enforcing)
+    # Last: from here on, the label and Kyverno can only be changed as a platform admin (the tests impersonate one)
+    run("kubectl", "apply", "-f", str(ACCESS), "-f", str(GUARD), capture=True)
+    wait_until("the guard refuses to take the namespace label off", guarded)
     print(f"\nRun the tests with ADMISSION_KUBECONFIG={KUBECONFIG.relative_to(ROOT).as_posix()} pytest -m cluster -v")
 
 

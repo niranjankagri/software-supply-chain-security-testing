@@ -74,6 +74,8 @@ On real `gh attestation verify` output for a GitHub CLI release; each negative c
 | TC-408 | SBOM attestation is not provenance | Check an SBOM attestation as provenance | Wrong predicate type; the SBOM is found as an SBOM |
 | TC-409 | Cluster and release verification agree | Compare the admission policy's identity and attestation types with `verify_release.py` and `TrustedBuilder` | The same signer (exact, no pattern), runner type and predicate types |
 | TC-410 | The admission policy fails closed | Read the policy | Deny; `failurePolicy: Fail`; every image; pods and ephemeral containers; all three kinds of containers in every rule |
+| TC-411 | The guard covers every switch-off | Read `protect-admission-control.yaml` | Built-in policy, `failurePolicy: Fail`, Deny binding; namespaces, deployments, `deployments/scale` and image policies on UPDATE and DELETE; only platform admins and the Kyverno and kube-system service accounts let through; the label and policy name match the image policy |
+| TC-412 | The app team's role stays in its namespace | Read `access.yaml` | A Role in `shipyard` for `shipyard:deployers`; no namespaces, no image policies, no `*` |
 
 ## Command line (TC-5xx)
 
@@ -126,7 +128,7 @@ cases pass only when verification is refused.
 | TC-619 | Never built here | Verify the official Python base image against this repository | Refused |
 | TC-620 | Wrong commit | Provenance policy expecting commit 000... | Refused |
 
-## Admission control in a cluster (TC-701 to TC-713)
+## Admission control in a cluster (TC-701 to TC-716)
 
 Run by `admission.yml` on every push, every PR and weekly (`tests/cluster/`). By hand, with Docker, kind and kubectl:
 `python scripts/admission_cluster.py up`, then `export KUBECONFIG=.kube/admission`. The namespace `shipyard` is
@@ -147,4 +149,7 @@ policy, for the expected reason; a timeout does not count.
 | TC-710 | Control group | Run the unsigned image in `playground` | Admitted: it is the policy that refuses, nothing else |
 | TC-711 | Runner and SBOM rules | Apply a copy of the policy that expects a self-hosted runner, then one that expects an SPDX document | Each refuses the release, with that rule's message |
 | TC-712 | Kyverno outage | Make Kyverno unschedulable; run the release | Refused: "failed calling webhook" |
-| TC-713 | Kyverno scaled to zero (known gap) | `kubectl -n kyverno scale deploy kyverno-admission-controller --replicas=0`; run the unsigned image | **Admitted**: Kyverno removes its webhooks when it is shut down |
+| TC-713 | Kyverno scaled to zero | As a platform admin: `kubectl -n kyverno scale deploy kyverno-admission-controller --replicas=0`; run the unsigned image | **Admitted**: Kyverno removes its webhooks when it is shut down. Why TC-714 to TC-716 exist |
+| TC-714 | The app team cannot switch the policy off | As `shipyard:deployers` (`--as-group`), each with `--dry-run=server`: remove the label, set it to false, scale Kyverno to 0, delete Kyverno or its namespace, set the policy to Audit, delete it. Then run the release in `shipyard` and in `playground` | All seven forbidden by RBAC; the release is admitted in `shipyard`, forbidden in `playground` |
+| TC-715 | An operator is stopped by the guard | As `shipyard:cluster-operators`: `kubectl auth can-i` each change, then the same seven changes. Then scale Kyverno to 2, add another label, protect `playground` | RBAC says yes; the guard refuses all seven; the three ordinary changes are admitted |
+| TC-716 | Break glass | As `shipyard:platform-admins`: remove the label, scale Kyverno to 0, set the policy to Audit. As kind's own admin: remove the label | Admitted for the platform admin; kind's admin (a cluster-admin outside the group) is refused |
