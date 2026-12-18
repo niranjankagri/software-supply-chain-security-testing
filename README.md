@@ -21,7 +21,8 @@ runs the published image and refuses everything else.
 | Can the scanners be trusted? | Each scanner must find the planted advisories on its own. Scanning an SBOM must find what scanning the image finds | TC-603, TC-606, TC-607 |
 | Is the image hardened? | Non-root, no pip in either interpreter, and a package whose bytes do not match its hash stops the build | TC-608 to TC-610 |
 | Where was it built? | The release workflow attests SLSA build provenance and the SBOM with GitHub artifact attestations (Sigstore). A separate read-only job verifies them. A tampered archive, another workflow, another repository, an image never built here and another commit must all be refused | TC-401 to TC-408, TC-611 to TC-620 |
-| Does the cluster refuse what was not built here? | A Kyverno `ImageValidatingPolicy` in a kind cluster verifies the signed provenance and SBOM of every container before a pod is created. Real images without a signature, or signed by another repository, workflow or branch, must be refused | TC-409, TC-410, TC-701 to TC-713 |
+| Does the cluster refuse what was not built here? | A Kyverno `ImageValidatingPolicy` in a kind cluster verifies the signed provenance and SBOM of every container before a pod is created. Real images without a signature, or signed by another repository, workflow or branch, must be refused. Only platform admins may switch the policy off | TC-409 to TC-412, TC-701 to TC-716 |
+| Can anyone rebuild it? | The Dockerfile is built twice from one commit on two runners and compared byte for byte; any difference is named by layer, file and attribute | TC-801 to TC-811 |
 
 Every case is listed in [docs/manual-test-cases.md](docs/manual-test-cases.md), with the steps to repeat it by hand.
 
@@ -119,6 +120,24 @@ off for everybody outside `shipyard:platform-admins`, even when RBAC allows them
 that RBAC says yes, so it is the guard that refuses. Scaling Kyverno to 2 or adding a label still works, and the
 platform admins can still break glass (TC-716).
 
+## Reproducible build: the same commit, the same image
+
+[`reproducible.yml`](.github/workflows/reproducible.yml) builds `app/Dockerfile` on two runners from the same commit:
+pinned BuildKit, `SOURCE_DATE_EPOCH` = the commit's time, no cache, every file timestamp in the layers rewritten to that
+time. `supplychain rebuild` compares the two OCI layouts and, when the digests differ, names each difference: layer,
+file and attribute (content, timestamp, owner, mode) or config field.
+
+### A fourth finding: every .pyc file differed
+
+The first run was DIFFERENT, and the comparison listed every `.pyc` file in the virtual environment, by content.
+pip compiles them at install time, and a `.pyc` header holds the modification time of its source. The rewritten
+timestamps hide that in the file's metadata, not inside the bytes. Fixed with `pip install --no-compile`, then
+`compileall --invalidation-mode unchecked-hash`: a `.pyc` that depends only on its source.
+
+A second date was waiting where a same-day comparison cannot see it: `useradd` writes the day of the build into
+`/etc/shadow`. TC-811 reads the file and requires the field to be empty; the Dockerfile empties it (the account has no
+password). Since then both builds give the same digest.
+
 ## Run it
 
 ```
@@ -190,7 +209,10 @@ Each protection was broken on purpose to confirm that a test notices:
 - **No test for an image from a self-hosted runner.** The rule exists, and TC-711 shows that it is evaluated, but no
   such image is published.
 - **No VEX.** Base-image findings that do not apply are reported, not documented as not affecting.
-- **Not reproducible.** Two builds of the same commit are not compared byte for byte.
+- **The published release is not rebuilt.** `reproducible.yml` proves the Dockerfile rebuilds to the same digest
+  with its build settings. `release.yml` still builds with plain `docker build`, so the digest on GHCR is not that
+  digest, and nobody compares a later rebuild with what was published. Building the release with the same settings
+  is the next step.
 - **Scanner results change daily.** A new advisory can turn the weekly CI run red without a code change; that is
   intended.
 
