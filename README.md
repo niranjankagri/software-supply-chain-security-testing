@@ -96,10 +96,12 @@ answers:
 | The release with one unsigned sidecar, init container or `kubectl debug` container | Refused |
 | A Deployment or CronJob with an unsigned image | Refused when it is created, not when its pods start |
 | The release while Kyverno is down | Refused: the policy fails closed |
+| The app team removes the namespace label, scales Kyverno to zero or deletes the policy | Forbidden by RBAC |
+| An operator with the rights to do the same | Refused by a built-in guard policy; only platform admins may |
 
 ```
 python scripts/admission_cluster.py up                       # kind + Kyverno + the policy, about 2 minutes
-ADMISSION_KUBECONFIG=.kube/admission pytest -m cluster -v    # 17 tests, about 4 minutes
+ADMISSION_KUBECONFIG=.kube/admission pytest -m cluster -v    # 37 tests, about 5 minutes
 python scripts/admission_cluster.py down
 ```
 
@@ -108,6 +110,14 @@ python scripts/admission_cluster.py down
 `failurePolicy: Fail` refuses every pod when Kyverno crashes or cannot be scheduled. Scaled to zero or uninstalled,
 Kyverno deletes its webhooks on the way out, and then the cluster admits everything. So whoever may scale that one
 deployment can switch the policy off. TC-713 pins this down, so a Kyverno release that changes it is noticed.
+
+So the policy has a guard. [`access.yaml`](policies/admission/access.yaml) gives the app team a Role in its own
+namespace only: the label, Kyverno and the policy are out of its reach (TC-714). Operators need wider rights, so
+[`protect-admission-control.yaml`](policies/admission/protect-admission-control.yaml), a built-in
+`ValidatingAdmissionPolicy` that keeps working while Kyverno is stopped, refuses the seven ways to switch the policy
+off for everybody outside `shipyard:platform-admins`, even when RBAC allows them (TC-715). Every case first checks
+that RBAC says yes, so it is the guard that refuses. Scaling Kyverno to 2 or adding a label still works, and the
+platform admins can still break glass (TC-716).
 
 ## Run it
 
@@ -174,8 +184,9 @@ Each protection was broken on purpose to confirm that a test notices:
 
 - **SLSA Build L2, not L3.** The provenance is signed by a hosted build platform. L3 needs the build to run in a
   reusable workflow that the calling repository cannot change.
-- **The cluster is only as strict as its administrators.** Scaling Kyverno to zero or removing the namespace label
-  switches the policy off (TC-713). Both need to be restricted with RBAC, which this test cluster does not set up.
+- **The cluster is only as strict as its platform admins.** They may still switch the policy off (TC-716), and a
+  cluster-admin can delete the guard itself: the API server does not run admission policies on admission policies.
+  Kyverno's webhook configurations are not guarded for the same reason. Keep cluster-admin to that one group.
 - **No test for an image from a self-hosted runner.** The rule exists, and TC-711 shows that it is evaluated, but no
   such image is published.
 - **No VEX.** Base-image findings that do not apply are reported, not documented as not affecting.

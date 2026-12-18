@@ -297,6 +297,8 @@ closed when the verifier is down.
 
 **In the project:** a Kyverno `ImageValidatingPolicy` (`policies/admission/`), tested in a kind cluster: the release
 runs, and unsigned images or images from another repository, workflow or branch are refused (TC-701 to TC-713).
+RBAC and a built-in guard policy keep everyone but platform admins from removing the namespace label, stopping
+Kyverno or changing the policy (TC-714 to TC-716).
 
 ## 4. Hardening the build
 

@@ -1,7 +1,8 @@
 """Admission control: a cluster that runs only what release.yml built on main.
 
 Run after  python scripts/admission_cluster.py up  with ADMISSION_KUBECONFIG=.kube/admission; skipped without it.
-The last two tests stop Kyverno and start it again, so the file runs in order.
+The last two tests stop Kyverno and start it again, so the file runs in order. From TC-714 on, people from
+policies/admission/access.yaml are impersonated; Kyverno is stopped as a platform admin, the only one allowed to.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ import pytest
 import yaml
 
 from tests.cluster import images
-from tests.cluster.cluster import Cluster, cron_job, deployment, pod
+from tests.cluster.cluster import APP_TEAM, OPERATOR, PLATFORM_ADMIN, Cluster, Person, cron_job, deployment, pod
 
 ROOT = Path(__file__).parents[2]
 POLICY = ROOT / "policies" / "admission" / "require-release-provenance.yaml"
@@ -171,6 +172,88 @@ def changed_policy(rule: str) -> dict:
     return policy
 
 
+# --- Switching the policy off: who may? ---------------------------------------------------------------------------
+
+LABEL = "supply-chain.shipyard/enforce"
+# Each one switches the image policy off without checking a single image. All are dry runs: nothing changes
+SWITCH_OFFS = {
+    "remove-label": ("label", "namespace", PROTECTED, f"{LABEL}-"),
+    "label-false": ("label", "namespace", PROTECTED, f"{LABEL}=false", "--overwrite"),
+    "scale-kyverno-to-zero": (*KYVERNO, "scale", CONTROLLER, "--replicas=0"),
+    "delete-kyverno": (*KYVERNO, "delete", CONTROLLER),
+    "delete-kyverno-namespace": ("delete", "namespace", "kyverno"),
+    "policy-to-audit": (
+        "patch", "imagevalidatingpolicy", "require-release-provenance", "--type=merge",
+        '--patch={"spec": {"validationActions": ["Audit"]}}',
+    ),
+    "delete-policy": ("delete", "imagevalidatingpolicy", "require-release-provenance"),
+}  # fmt: skip
+
+
+def attempt(cluster: Cluster, person: Person, change: str):
+    return cluster.ask(*person.args, *SWITCH_OFFS[change], "--dry-run=server")
+
+
+@pytest.mark.parametrize("change", SWITCH_OFFS)
+def test_tc_714_the_app_team_cannot_switch_the_policy_off(cluster, change):
+    # RBAC: the app team's role covers its own namespace only, so the request never reaches admission
+    answer = attempt(cluster, APP_TEAM, change)
+    assert answer.forbidden_by_rbac(APP_TEAM), answer
+
+
+def test_tc_714_the_app_team_can_still_deploy_the_release(cluster):
+    # Control: the role is not simply empty, and it ends at its own namespace
+    # Not "release": the release_pod fixture may still be running under that name
+    run = ("run", "release-by-app-team", f"--image={images.RELEASE}", "--dry-run=server")
+    as_app_team = cluster.ask(*APP_TEAM.args, "-n", PROTECTED, *run)
+    assert as_app_team.admitted, as_app_team.message
+    elsewhere = cluster.ask(*APP_TEAM.args, "-n", UNPROTECTED, *run)
+    assert elsewhere.forbidden_by_rbac(APP_TEAM), elsewhere
+
+
+@pytest.mark.parametrize("change", SWITCH_OFFS)
+def test_tc_715_an_operator_whom_rbac_allows_is_stopped_by_the_guard(cluster, change):
+    verb_and_resource = {
+        "remove-label": ("patch", "namespaces"),
+        "label-false": ("patch", "namespaces"),
+        "scale-kyverno-to-zero": ("patch", "deployments", "--subresource=scale", "-n", "kyverno"),
+        "delete-kyverno": ("delete", "deployments", "-n", "kyverno"),
+        "delete-kyverno-namespace": ("delete", "namespaces"),
+        "policy-to-audit": ("patch", "imagevalidatingpolicies.policies.kyverno.io"),
+        "delete-policy": ("delete", "imagevalidatingpolicies.policies.kyverno.io"),
+    }[change]
+    can_i = cluster.kubectl(*OPERATOR.args, "auth", "can-i", *verb_and_resource, check=False)
+    assert can_i.stdout.strip() == "yes", f"RBAC must allow it, or the guard is not what is tested: {can_i.stdout}"
+    answer = attempt(cluster, OPERATOR, change)
+    assert answer.refused_by_guard, answer
+
+
+def test_tc_715_the_guard_lets_operators_do_their_job(cluster):
+    """Control: the guard refuses switching the policy off, not every change to these objects."""
+    allowed = [
+        (*KYVERNO, "scale", CONTROLLER, "--replicas=2"),
+        ("label", "namespace", PROTECTED, "team=shipyard"),
+        ("label", "namespace", UNPROTECTED, f"{LABEL}=true"),  # switching protection on is fine
+    ]
+    for command in allowed:
+        answer = cluster.ask(*OPERATOR.args, *command, "--dry-run=server")
+        assert answer.admitted, f"{command}: {answer.message}"
+
+
+@pytest.mark.parametrize("change", ["remove-label", "scale-kyverno-to-zero", "policy-to-audit"])
+def test_tc_716_a_platform_admin_can_still_switch_it_off(cluster, change):
+    # Break glass: an upgrade or an incident must stay possible, by the one group that is trusted with it
+    answer = attempt(cluster, PLATFORM_ADMIN, change)
+    assert answer.admitted, answer.message
+
+
+def test_tc_716_the_test_clusters_own_admin_is_no_exception(cluster):
+    # kind's kubeconfig user is a cluster-admin, but not in shipyard:platform-admins
+    result = cluster.kubectl(*SWITCH_OFFS["remove-label"], "--dry-run=server", check=False)
+    assert result.returncode != 0
+    assert "protect-admission-control" in result.stderr
+
+
 # --- When Kyverno is not there ------------------------------------------------------------------------------------
 
 
@@ -178,8 +261,9 @@ def changed_policy(rule: str) -> dict:
 def kyverno_restored(cluster: Cluster) -> Iterator[None]:
     yield
     remove_selector = [{"op": "replace", "path": "/spec/template/spec/nodeSelector", "value": None}]
-    cluster.kubectl(*KYVERNO, "patch", CONTROLLER, "--type=json", f"--patch={json.dumps(remove_selector)}")
-    cluster.kubectl(*KYVERNO, "scale", CONTROLLER, "--replicas=1")
+    as_admin = PLATFORM_ADMIN.args
+    cluster.kubectl(*as_admin, *KYVERNO, "patch", CONTROLLER, "--type=json", f"--patch={json.dumps(remove_selector)}")
+    cluster.kubectl(*as_admin, *KYVERNO, "scale", CONTROLLER, "--replicas=1")
     cluster.kubectl(*KYVERNO, "rollout", "status", CONTROLLER, "--timeout=180s")
     for _ in range(40):  # the rollout ends before the webhooks are registered again
         if cluster.create(pod("canary", images.UNSIGNED), PROTECTED, dry_run=True).refused_by():
@@ -189,7 +273,8 @@ def kyverno_restored(cluster: Cluster) -> Iterator[None]:
 
 
 def stop_kyverno(cluster: Cluster, how: dict) -> None:
-    cluster.kubectl(*KYVERNO, "patch", CONTROLLER, "--type=merge", f"--patch={json.dumps({'spec': how})}")
+    patch = f"--patch={json.dumps({'spec': how})}"
+    cluster.kubectl(*PLATFORM_ADMIN.args, *KYVERNO, "patch", CONTROLLER, "--type=merge", patch)
     for _ in range(40):
         pods = json.loads(
             cluster.kubectl(
@@ -212,11 +297,10 @@ def test_tc_712_a_kyverno_outage_refuses_even_the_release_image(cluster, kyverno
 
 
 def test_tc_713_scaling_kyverno_to_zero_opens_the_cluster(cluster, kyverno_restored):
-    """A known gap, pinned down so a Kyverno release that changes it is noticed.
+    """Why TC-714 to TC-716 exist, pinned down so a Kyverno release that changes it is noticed.
 
     Scaled to zero (or uninstalled), Kyverno deletes its webhooks on the way out, and failurePolicy: Fail has nothing
-    left to fail. Whoever may scale that deployment can switch the policy off: that right needs the same care as the
-    policy itself.
+    left to fail. Only a platform admin may do it now (stop_kyverno impersonates one); TC-715 shows an operator cannot.
     """
     stop_kyverno(cluster, {"replicas": 0})
     for _ in range(10):  # the webhooks go a moment after the pod

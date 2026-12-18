@@ -25,7 +25,8 @@ app/ ──► docker build ──► image ──┬─► Syft ──► SBOM 
 | Policy | `policies/release.toml` | What blocks a release, and the waivers (with end dates) |
 | CI | `.github/workflows/ci.yml` | Every push and PR, and weekly: lint, types, unit tests, then both images through the real scanners and the gate |
 | Admission policy | `policies/admission/require-release-provenance.yaml` | What a protected namespace runs: only images `release.yml` built on main, with signed provenance and SBOM |
-| Test cluster | `scripts/admission_cluster.py` | kind, Kyverno (manifest checked by hash) and the policy; ready only when the policy really refuses an image |
+| Access and guard | `policies/admission/access.yaml`, `protect-admission-control.yaml` | RBAC for the app team, operators and platform admins; a built-in policy that refuses removing the label, stopping Kyverno or changing the policy to all but platform admins |
+| Test cluster | `scripts/admission_cluster.py` | kind, Kyverno (manifest checked by hash), the policy, then RBAC and the guard; ready only when the policy really refuses an image and the guard refuses an operator |
 | Release | `.github/workflows/release.yml` | main only: build, gate, push, attest; then a separate read-only job verifies the release |
 
 ## The checks

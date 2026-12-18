@@ -1,0 +1,80 @@
+# Guards the guard. require-release-provenance.yaml is switched off without any image being checked when
+#   - a protected namespace loses its label supply-chain.shipyard/enforce: "true",
+#   - Kyverno's admission controller is scaled to zero or deleted (Kyverno removes its webhooks on the way out, TC-713),
+#     or Kyverno's namespace is deleted,
+#   - the image policy is changed or deleted.
+# RBAC (access.yaml) keeps the app team away from all of these. This policy refuses them for everybody else who has
+# the rights, operators included, except the group shipyard:platform-admins.
+#
+# A built-in ValidatingAdmissionPolicy, not a Kyverno policy, on purpose: it keeps working while Kyverno is being
+# switched off. The API server does not run admission policies on admission policies themselves, so removing this
+# one stays a cluster-admin right: keep cluster-admin to the platform admins.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: protect-admission-control
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["UPDATE", "DELETE"]
+        resources: ["namespaces"]
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["UPDATE", "DELETE"]
+        # kubectl scale goes through the subresource; "deployments" alone does not cover it
+        resources: ["deployments", "deployments/scale"]
+      - apiGroups: ["policies.kyverno.io"]
+        apiVersions: ["*"]
+        operations: ["UPDATE", "DELETE"]
+        resources: ["imagevalidatingpolicies"]
+  matchConditions:
+    - name: not-a-platform-admin
+      expression: "!('shipyard:platform-admins' in request.userInfo.groups)"
+    # Kyverno updates its own objects, and the namespace controller finalizes deleted namespaces
+    - name: not-kyverno-or-kube-system
+      expression: >-
+        !request.userInfo.username.startsWith('system:serviceaccount:kyverno:')
+        && !request.userInfo.username.startsWith('system:serviceaccount:kube-system:')
+  variables:
+    - name: label
+      expression: "'supply-chain.shipyard/enforce'"
+    - name: isNamespace
+      expression: request.resource.group == '' && request.resource.resource == 'namespaces'
+    - name: wasProtected
+      expression: >-
+        variables.isNamespace && has(oldObject.metadata.labels)
+        && variables.label in oldObject.metadata.labels && oldObject.metadata.labels[variables.label] == 'true'
+    - name: isKyvernoController
+      expression: >-
+        request.resource.group == 'apps' && request.namespace == 'kyverno'
+        && request.name == 'kyverno-admission-controller'
+    - name: isImagePolicy
+      expression: request.resource.group == 'policies.kyverno.io' && request.name == 'require-release-provenance'
+  validations:
+    - message: a protected namespace keeps the label supply-chain.shipyard/enforce=true (platform admins only)
+      expression: >-
+        !variables.wasProtected || request.operation == 'DELETE'
+        || (has(object.metadata.labels) && variables.label in object.metadata.labels
+            && object.metadata.labels[variables.label] == 'true')
+    - message: Kyverno's namespace cannot be deleted (platform admins only)
+      expression: "!variables.isNamespace || request.operation != 'DELETE' || request.name != 'kyverno'"
+    # Scale's spec.replicas is left out of the object when it is 0, a Deployment's is not
+    - message: Kyverno's admission controller keeps at least one replica and cannot be deleted (platform admins only)
+      expression: >-
+        !variables.isKyvernoController || (request.operation != 'DELETE' && (
+          request.subResource == 'scale'
+            ? has(object.spec.replicas) && object.spec.replicas >= 1
+            : !has(object.spec.replicas) || object.spec.replicas >= 1))
+    - message: the image policy require-release-provenance is changed or deleted by platform admins only
+      expression: "!variables.isImagePolicy"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: protect-admission-control
+spec:
+  policyName: protect-admission-control
+  validationActions: [Deny]

@@ -1,0 +1,87 @@
+# Who may do what around the admission policy. Three groups, from the least to the most trusted:
+#
+#   shipyard:deployers          the app team: deploys in the namespace shipyard and nowhere else. RBAC alone keeps
+#                               it away from the namespace label, Kyverno and the policy.
+#   shipyard:cluster-operators  day-to-day operators: may edit namespaces, deployments in any namespace and the image
+#                               policies (scale a service, relabel a namespace). RBAC allows them to switch the policy
+#                               off; protect-admission-control.yaml refuses exactly those changes.
+#   shipyard:platform-admins    break glass: cluster-admin, and the only group the guard lets through.
+#
+# A real cluster binds these groups to its identity provider. The tests impersonate them (kubectl --as-group).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: shipyard-deployer
+  namespace: shipyard
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, services, configmaps]
+    verbs: [get, list, watch, create, update, patch, delete]
+  # kubectl debug: the image policy checks the added container (TC-707)
+  - apiGroups: [""]
+    resources: [pods/ephemeralcontainers]
+    verbs: [get, patch, update]
+  - apiGroups: [apps]
+    resources: [deployments, deployments/scale]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: shipyard-deployers
+  namespace: shipyard
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: shipyard:deployers
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: shipyard-deployer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: shipyard:cluster-operator
+rules:
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [get, list, watch, update, patch, delete]
+  - apiGroups: [apps]
+    resources: [deployments, deployments/scale]
+    verbs: [get, list, watch, update, patch, delete]
+  - apiGroups: [policies.kyverno.io]
+    resources: [imagevalidatingpolicies]
+    verbs: [get, list, watch, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: shipyard:cluster-operators
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: shipyard:cluster-operators
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: shipyard:cluster-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: shipyard:platform-admins
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: shipyard:platform-admins
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
