@@ -72,4 +72,4 @@ jobs:
       - name: Reproducible build test
         env:
           REBUILD_DIRS: build-1 build-2
-        run: pytest -m rebuild -v
+        run: REBUILD_EPOCH="$(git log -1 --format=%ct)" pytest -m rebuild -v

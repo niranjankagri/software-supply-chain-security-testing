@@ -154,7 +154,7 @@ policy, for the expected reason; a timeout does not count.
 | TC-715 | An operator is stopped by the guard | As `shipyard:cluster-operators`: `kubectl auth can-i` each change, then the same seven changes. Then scale Kyverno to 2, add another label, protect `playground` | RBAC says yes; the guard refuses all seven; the three ordinary changes are admitted |
 | TC-716 | Break glass | As `shipyard:platform-admins`: remove the label, scale Kyverno to 0, set the policy to Audit. As kind's own admin: remove the label | Admitted for the platform admin; kind's admin (a cluster-admin outside the group) is refused |
 
-## Reproducible build (TC-801 to TC-810)
+## Reproducible build (TC-801 to TC-811)
 
 TC-801 to TC-807 compare small OCI layouts the tests write (`tests/unit/test_reproducible.py`). TC-810 is run by
 `reproducible.yml` on every push, every PR and weekly: the release Dockerfile is built on two runners from the same
@@ -171,3 +171,4 @@ commit (pinned BuildKit, `SOURCE_DATE_EPOCH` = commit time, no cache, `rewrite-t
 | TC-806 | Multi-platform index | A layout with two manifests | Refused: compare one platform at a time |
 | TC-807 | Command | `supplychain rebuild` on identical, then on different builds | Exit 0, then exit 1 with "DIFFERENT" in the summary |
 | TC-810 | The release Dockerfile | Build twice on two runners; compare | The same manifest digest; the release's own files are in the image |
+| TC-811 | No date of the build day | Read the image config and `/etc/shadow` of the build | `created` is the commit time; the user's last password change is the commit's day (or empty), not the day of the build |
