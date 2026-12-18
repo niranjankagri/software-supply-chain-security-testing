@@ -227,7 +227,7 @@ print(json.dumps(out))
 
 @pytest.fixture(scope="module")
 def assessed_packages(release_image) -> dict[str, list[dict] | None]:
-    names = [a.name for a in ASSESSMENTS]
+    names = [a.name for a in ASSESSMENTS] + ["libc6"]  # libc6: the control in TC-621
     result = docker(
         "run", "--rm", "--user", "0", "--entrypoint", "python", release_image, "-c", INSPECT_PACKAGES, *names
     )
@@ -250,6 +250,13 @@ def test_tc_621_each_vex_assessment_is_true_for_the_release_image(assessed_packa
         libraries = [f["path"] for f in files if f["shared"] and f["linker_dir"]]
         assert libraries == [], f"{assessment.name} installs shared libraries: {libraries}"
         assert any(f["elf"] or f["executable"] for f in files), f"{assessment.name}: no program, wrong evidence"
+
+
+def test_tc_621_the_inspection_sees_a_shared_library_where_there_is_one(assessed_packages):
+    # Control: if the file listing were broken, every package would look harmless and every assessment would pass
+    libc = assessed_packages["libc6"]
+    assert libc is not None
+    assert any(f["shared"] and f["linker_dir"] and "/libc.so" in f["path"] for f in libc), libc[:5]
 
 
 def test_tc_622_the_running_service_has_only_gunicorn_processes(release_image):

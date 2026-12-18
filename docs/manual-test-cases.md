@@ -117,7 +117,7 @@ On real `gh attestation verify` output for a GitHub CLI release; each negative c
 | TC-608 | Container serves, non-root | Run the release image; `GET /api/version`; `id -u` | Version 1.0.0; uid 10001 |
 | TC-609 | No pip in the image | `python -m pip` with the venv's and the base image's interpreter | "No module named pip" for both |
 | TC-610 | Hash mismatch stops the build | Build with gunicorn's hashes changed | Build fails: "DO NOT MATCH THE HASHES" |
-| TC-621 | Each VEX assessment is true | For every package in `assessments.toml`, list its files in the release image (`/var/lib/dpkg/info/*.list`) | Installed; "no-code" packages have no ELF or executable file; "programs-only" packages have programs and no shared library in a linker directory |
+| TC-621 | Each VEX assessment is true | For every package in `assessments.toml`, list its files in the release image (`/var/lib/dpkg/info/*.list`) | Installed; "no-code" packages have no ELF or executable file; "programs-only" packages have programs and no shared library in a linker directory. Control: `libc6` shows `libc.so.6` as a shared library |
 | TC-622 | Only gunicorn runs | Start the release, call every route, list `/proc/*/cmdline` | At least three processes (arbiter and two workers), all gunicorn |
 | TC-623 | VEX on the real reports | Gate the release and the vulnerable image with the VEX file | Release passes with base-image findings marked not affected (no library); the vulnerable image is still blocked by exactly the planted advisories |
 
