@@ -74,5 +74,7 @@ jobs:
         if: always()
         with:
           name: admission-results
+          # A re-run replaces the artifact of the earlier attempt; otherwise a later job could read the old one
+          overwrite: true
           path: admission.xml
           if-no-files-found: ignore

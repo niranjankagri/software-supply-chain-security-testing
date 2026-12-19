@@ -82,7 +82,12 @@ Vulnerability Exploitability eXchange: a statement from the supplier that an art
 given vulnerability, and why (for example, the vulnerable function is never called). It reduces noise downstream.
 CycloneDX and OpenVEX can carry it, and Trivy and Grype can read it.
 
-**In the project:** not used; the policy's waivers play a similar role inside the pipeline, with an end date.
+A claim nobody tests is only an opinion, so check each one against the image it speaks about. A waiver is different:
+it accepts a risk that does apply, until a date.
+
+**In the project:** an OpenVEX document (`policies/vex/`) marks base-image findings as not affected, by package, with a
+justification. The gate applies it with `--vex` (TC-310 to TC-317); TC-621 checks each claim against the release image,
+and TC-623 shows that the vulnerable image is still blocked.
 
 ### Q9. Where do you publish the SBOM?
 
@@ -298,7 +303,8 @@ closed when the verifier is down.
 **In the project:** a Kyverno `ImageValidatingPolicy` (`policies/admission/`), tested in a kind cluster: the release
 runs, and unsigned images or images from another repository, workflow or branch are refused (TC-701 to TC-713).
 RBAC and a built-in guard policy keep everyone but platform admins from removing the namespace label, stopping
-Kyverno or changing the policy (TC-714 to TC-716).
+Kyverno or changing the policy (TC-714 to TC-716). An image built on a self-hosted runner is refused by the runner
+rule, while the same workflow's image from a hosted runner is admitted (TC-717).
 
 ## 4. Hardening the build
 
@@ -360,8 +366,11 @@ own.
 
 ### Q42. What would you add next to this pipeline?
 
-SLSA Build L3 with a reusable release workflow; VEX documents for base-image findings that do not apply; EPSS and
-CISA KEV in the gate report; and reproducible builds, so two builds of the same commit can be compared byte for
-byte.
+SLSA Build L3 with a reusable release workflow; EPSS and CISA KEV in the gate report; and a VEX analysis per CVE for the
+libraries the service does load (OpenSSL, glibc, zlib), where a statement for the whole package would not be true.
 
-**In the project:** listed under "Limits" in the README.
+Reproducible builds were on this list and are done: two runners build the same commit and the results are compared byte
+for byte, and after each release a fresh runner rebuilds it and must get the published digest.
+
+**In the project:** L3 and the VEX scope are listed under "Limits" in the README; the rebuild is
+`reproducible.yml` and the `rebuild` job of `release.yml` (TC-801 to TC-811).
