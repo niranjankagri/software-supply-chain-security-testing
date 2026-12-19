@@ -118,6 +118,8 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: release-evidence
+          # A re-run replaces the artifact of the earlier attempt; otherwise a later job could read the old one
+          overwrite: true
           path: release-evidence.tar.gz
 
   rebuild:

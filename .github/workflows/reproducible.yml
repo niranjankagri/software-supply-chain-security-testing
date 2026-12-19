@@ -39,6 +39,8 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: build-${{ matrix.build }}
+          # A re-run replaces the artifact of the earlier attempt; otherwise a later job could read the old one
+          overwrite: true
           path: build-${{ matrix.build }}/
           retention-days: 7
 

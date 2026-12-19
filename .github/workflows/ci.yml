@@ -39,6 +39,8 @@ jobs:
         if: always()
         with:
           name: coverage
+          # A re-run replaces the artifact of the earlier attempt; otherwise a later job could read the old one
+          overwrite: true
           path: coverage.xml
 
   pipeline:
@@ -82,4 +84,5 @@ jobs:
         if: always()
         with:
           name: sboms-and-scans
+          overwrite: true
           path: reports/
