@@ -12,12 +12,12 @@ dependencies = []
 dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "ruff==0.17.7",
-    "mypy==2.4.1",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
     # The SBOM fixtures are validated against the official CycloneDX and SPDX JSON schemas
     "jsonschema==4.26.0",
     # The tests read the admission policy (policies/admission) and change single rules of it
-    "pyyaml==6.0.3",
+    "pyyaml==6.0.5",
     # Shipyard's own dependencies, so its unit tests can run without a container
     "werkzeug==3.1.9",
 ]
